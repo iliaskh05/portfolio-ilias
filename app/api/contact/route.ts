@@ -32,8 +32,9 @@ export async function POST(request: Request) {
       body: JSON.stringify({
         name: parsed.data.name,
         email: parsed.data.email,
+        topic: parsed.data.topic,
         message: parsed.data.message,
-        _subject: `Portfolio — message de ${parsed.data.name}`,
+        _subject: `Portfolio [${parsed.data.topic}] — message de ${parsed.data.name}`,
       }),
     });
 

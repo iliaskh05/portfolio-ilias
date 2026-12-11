@@ -7,20 +7,39 @@ import { ThemeToggle } from "@/components/system/ThemeToggle";
 
 const navByLocale = {
   fr: [
-    { href: "#experience", label: "À propos" },
     { href: "#work", label: "Projets" },
-    { href: "#sailing", label: "Performance" },
+    { href: "#experience", label: "Parcours" },
+    { href: "#sailing", label: "Voile" },
     { href: "#stack", label: "Stack" },
     { href: "#contact", label: "Contact" },
   ],
   en: [
-    { href: "#experience", label: "About" },
     { href: "#work", label: "Work" },
-    { href: "#sailing", label: "Performance" },
+    { href: "#experience", label: "Path" },
+    { href: "#sailing", label: "Sailing" },
     { href: "#stack", label: "Stack" },
     { href: "#contact", label: "Contact" },
   ],
 } as const;
+
+export const OPEN_PALETTE_EVENT = "ik:open-command-palette";
+
+function PaletteButton({ locale }: { locale: "fr" | "en" }) {
+  return (
+    <button
+      type="button"
+      onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))}
+      className="hidden items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-[11px] font-semibold text-muted backdrop-blur transition hover:border-accent/40 hover:text-ink lg:inline-flex"
+      aria-label={locale === "fr" ? "Ouvrir la palette de commandes" : "Open command palette"}
+    >
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" strokeLinecap="round" />
+      </svg>
+      <kbd className="font-sans">Ctrl K</kbd>
+    </button>
+  );
+}
 
 function resolveLocale(param: unknown): "fr" | "en" {
   return param === "en" ? "en" : "fr";
@@ -31,7 +50,7 @@ export function Header() {
   const locale = resolveLocale(params?.locale);
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const links = navByLocale[locale];
+  const links = navByLocale[locale].map((link) => ({ ...link, href: `/${locale}${link.href}` }));
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -57,7 +76,7 @@ export function Header() {
         }`}
       >
         <a
-          href="#top"
+          href={`/${locale}#top`}
           onClick={() => setOpen(false)}
           className="relative z-[60] shrink-0 text-[17px] font-extrabold tracking-[0.08em] text-ink md:text-[19px]"
         >
@@ -98,6 +117,7 @@ export function Header() {
             </a>
           </div>
 
+          <PaletteButton locale={locale} />
           <ThemeToggle />
         </div>
 

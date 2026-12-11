@@ -35,7 +35,7 @@ export function WhatIDo() {
           </h2>
         </Reveal>
 
-        <RevealGroup className="grid gap-6 md:grid-cols-2 md:gap-8">
+        <RevealGroup className="grid gap-6 md:grid-cols-3 md:gap-6">
           {services.map((service) => (
             <RevealItem key={service.id}>
               <div className="group relative h-full overflow-hidden rounded-[1.5rem] border border-[var(--line)] bg-[var(--surface)] p-6 transition-all duration-500 hover:border-accent/35 hover:shadow-[0_20px_50px_rgba(0,0,0,0.12)] md:p-8">
@@ -43,7 +43,7 @@ export function WhatIDo() {
                   aria-hidden
                   className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-accent/10 blur-2xl transition-opacity duration-500 group-hover:opacity-100"
                 />
-                <h3 className="text-2xl font-bold tracking-wide text-ink md:text-3xl">{service.title[locale]}</h3>
+                <h3 className="text-2xl font-bold tracking-wide text-ink">{service.title[locale]}</h3>
                 <p className="mt-2 text-xs uppercase tracking-[0.18em] text-muted">{service.subtitle[locale]}</p>
                 <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-2 md:text-[15px]">
                   {service.body[locale]}

@@ -3,20 +3,22 @@
 import { useLocale } from "next-intl";
 import { bio, competencies, site } from "@/content/data";
 import { Reveal, RevealGroup, RevealItem } from "@/components/system/Reveal";
+import { ContactForm } from "@/components/sections/ContactForm";
+import { CvButton } from "@/components/system/CvButton";
 
 const quickLinks = {
   fr: [
-    { href: "#top", label: "Maison" },
-    { href: "#experience", label: "À propos" },
+    { href: "#top", label: "Accueil" },
     { href: "#work", label: "Projets" },
-    { href: "#sailing", label: "Performance" },
+    { href: "#experience", label: "Parcours" },
+    { href: "#sailing", label: "Voile" },
     { href: "#stack", label: "Compétences" },
   ],
   en: [
     { href: "#top", label: "Home" },
-    { href: "#experience", label: "About" },
     { href: "#work", label: "Projects" },
-    { href: "#sailing", label: "Performance" },
+    { href: "#experience", label: "Path" },
+    { href: "#sailing", label: "Sailing" },
     { href: "#stack", label: "Skills" },
   ],
 } as const;
@@ -62,18 +64,20 @@ export function Contact() {
           </h2>
           <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-muted md:text-base">
             {locale === "fr"
-              ? "Parlons de la manière dont je peux contribuer à vos projets de développement numérique, d’IA et web."
-              : "Let’s talk about how I can contribute to your digital, AI and web product projects."}
+              ? "Un stage, un projet produit ou IA, un partenariat sportif : écrivez-moi, je réponds sous 48 h."
+              : "An internship, a product or AI project, a sailing partnership: write to me, I reply within 48h."}
           </p>
+
+          <ContactForm locale={locale} />
 
           <div className="mt-8 flex flex-col items-center justify-center gap-5 sm:flex-row sm:flex-wrap">
             <a
               href={`mailto:${site.email}`}
-              className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3.5 text-sm font-semibold text-white shadow-[0_12px_40px_var(--accent-glow)] transition hover:bg-accent-soft hover:scale-[1.02]"
+              className="text-sm font-semibold text-accent transition hover:text-accent-soft"
             >
-              {site.email}
-              <span aria-hidden>↗</span>
+              {site.email} ↗
             </a>
+            <CvButton locale={locale} />
 
             <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
               {social.map((item) => (

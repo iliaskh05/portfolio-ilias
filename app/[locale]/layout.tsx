@@ -8,6 +8,10 @@ import { ThemeProvider } from "@/components/system/ThemeProvider";
 import { SmoothScroll } from "@/components/system/SmoothScroll";
 import { Header } from "@/components/layout/Header";
 import { SocialRail } from "@/components/layout/SocialRail";
+import { ModeProvider } from "@/components/system/ModeProvider";
+import { Intro } from "@/components/system/Intro";
+import { CommandPalette } from "@/components/system/CommandPalette";
+import { AskIlias } from "@/components/system/AskIlias";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -50,13 +54,11 @@ export function generateMetadata({ params }: { params: { locale: string } }): Me
       description,
       locale: locale === "fr" ? "fr_FR" : "en_US",
       alternateLocale: locale === "fr" ? "en_US" : "fr_FR",
-      images: [{ url: site.avatarHero, alt: site.name }],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [site.avatarHero],
     },
   };
 }
@@ -91,12 +93,17 @@ export default async function LocaleLayout({ children, params }: Props) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
         />
+        <Intro />
         <ThemeProvider>
-          <SmoothScroll>
-            <Header />
-            <SocialRail />
-            <main className="relative z-10 min-h-screen bg-bg">{children}</main>
-          </SmoothScroll>
+          <ModeProvider>
+            <SmoothScroll>
+              <Header />
+              <SocialRail />
+              <main className="relative z-10 min-h-screen bg-bg">{children}</main>
+              <CommandPalette />
+              <AskIlias />
+            </SmoothScroll>
+          </ModeProvider>
         </ThemeProvider>
       </div>
     </NextIntlClientProvider>

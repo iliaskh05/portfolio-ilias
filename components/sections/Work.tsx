@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { useLocale } from "next-intl";
 import { projects, type Project } from "@/content/data";
@@ -26,7 +27,7 @@ function ProjectCard({
 }) {
   const coverSrc = project.cover ?? project.logo;
   const coverInner = (
-    <div className={`relative w-full ${mobile ? "aspect-[16/10]" : "aspect-[16/9]"}`}>
+    <div className={`relative w-full ${mobile ? "aspect-[16/10]" : "h-[clamp(130px,26vh,280px)]"}`}>
       <Image
         src={coverSrc}
         alt={`${project.title} preview`}
@@ -81,7 +82,7 @@ function ProjectCard({
       }
     >
       <div className="mb-4 flex items-start justify-between gap-4">
-        <p className="text-4xl font-bold tracking-tight text-ink md:text-6xl">
+        <p className="text-4xl font-bold tracking-tight text-ink md:text-6xl md:[@media(max-height:760px)]:text-4xl">
           {String(index + 1).padStart(2, "0")}
         </p>
         <div className="flex flex-col items-end gap-2">
@@ -124,10 +125,17 @@ function ProjectCard({
           {project.objective[locale]}
         </p>
 
-        <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/80">
-          {locale === "fr" ? "Rôle" : "Role"}
+        <p className="mt-3 flex items-start gap-2 text-sm font-semibold text-ink">
+          <span aria-hidden className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent shadow-[0_0_10px_var(--accent-glow)]" />
+          {project.impact[locale]}
         </p>
-        <p className="mt-1 text-sm text-muted-2">{project.role[locale]}</p>
+
+        <div className={mobile ? undefined : "[@media(max-height:760px)]:hidden"}>
+          <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/80">
+            {locale === "fr" ? "Rôle" : "Role"}
+          </p>
+          <p className="mt-1 text-sm text-muted-2">{project.role[locale]}</p>
+        </div>
 
         <div className="mt-3 flex flex-wrap gap-2">
           {project.tools.map((tool) => (
@@ -140,16 +148,25 @@ function ProjectCard({
           ))}
         </div>
 
-        {project.url ? (
-          <a
-            href={project.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="relative z-10 mt-5 inline-flex w-fit items-center gap-2 text-sm font-medium text-accent transition-colors hover:text-accent-soft md:mt-auto md:pt-4"
+        <div className="relative z-10 mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 md:mt-auto md:pt-4">
+          <Link
+            href={`/${locale}/projets/${project.id}`}
+            className="group/case inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:bg-accent-soft"
           >
-            {visitLabel} ↗
-          </a>
-        ) : null}
+            {locale === "fr" ? "Étude de cas" : "Case study"}
+            <span aria-hidden className="transition-transform group-hover/case:translate-x-0.5">→</span>
+          </Link>
+          {project.url ? (
+            <a
+              href={project.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex w-fit items-center gap-2 text-sm font-medium text-accent transition-colors hover:text-accent-soft"
+            >
+              {visitLabel} ↗
+            </a>
+          ) : null}
+        </div>
       </div>
     </article>
   );

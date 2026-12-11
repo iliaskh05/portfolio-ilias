@@ -1,0 +1,65 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { useLocale } from "next-intl";
+import { animate, useInView } from "framer-motion";
+import { stats } from "@/content/data";
+import { prefersReducedMotion } from "@/lib/utils";
+import { RevealGroup, RevealItem } from "@/components/system/Reveal";
+
+function Counter({ value, suffix }: { value: number; suffix?: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.6 });
+  const [display, setDisplay] = useState(0);
+
+  useEffect(() => {
+    if (!inView) return;
+    if (prefersReducedMotion()) {
+      setDisplay(value);
+      return;
+    }
+    const controls = animate(0, value, {
+      duration: 1.6,
+      ease: [0.22, 1, 0.36, 1],
+      onUpdate: (v) => setDisplay(Math.round(v)),
+    });
+    return () => controls.stop();
+  }, [inView, value]);
+
+  return (
+    <span ref={ref} className="tabular-nums">
+      {display}
+      {suffix}
+    </span>
+  );
+}
+
+export function Stats() {
+  const locale = useLocale() as "fr" | "en";
+
+  return (
+    <section id="stats" data-section="stats" className="relative px-5 py-14 md:px-12 md:py-20 lg:px-20">
+      <RevealGroup className="mx-auto grid max-w-content grid-cols-2 overflow-hidden rounded-[1.75rem] border border-[var(--line)] bg-[var(--surface)] backdrop-blur md:grid-cols-4">
+        {stats.map((stat, i) => (
+          <RevealItem
+            key={stat.label.en}
+            className={`group relative px-5 py-7 text-center md:px-6 md:py-9 ${
+              i % 2 === 0 ? "border-r border-[var(--line)]" : ""
+            } ${i < 2 ? "border-b border-[var(--line)] md:border-b-0" : ""} ${i === 1 ? "md:border-r" : ""}`}
+          >
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,var(--accent-glow),transparent_70%)] opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+            />
+            <p className="relative text-[clamp(2.4rem,5vw,3.6rem)] font-extrabold leading-none tracking-tight text-accent transition-colors duration-700">
+              <Counter value={stat.value} suffix={stat.suffix} />
+            </p>
+            <p className="relative mt-3 text-xs font-medium uppercase tracking-[0.14em] text-muted md:text-[13px]">
+              {stat.label[locale]}
+            </p>
+          </RevealItem>
+        ))}
+      </RevealGroup>
+    </section>
+  );
+}

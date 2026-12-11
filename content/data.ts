@@ -2,6 +2,13 @@ export type Locale = "fr" | "en";
 
 export type LocalizedString = Record<Locale, string>;
 
+export type CaseStudy = {
+  context: LocalizedString;
+  problem: LocalizedString;
+  solution: LocalizedString[];
+  result: LocalizedString;
+};
+
 export type Project = {
   id: string;
   title: string;
@@ -10,6 +17,8 @@ export type Project = {
   objective: LocalizedString;
   description: LocalizedString;
   role: LocalizedString;
+  impact: LocalizedString;
+  caseStudy: CaseStudy;
   url?: string;
   logo: string;
   logoMode?: "cover" | "contain-dark" | "contain-light";
@@ -56,16 +65,81 @@ export const site = {
     fr: "Génie Digital & IA en santé · Full-Stack · Produits web",
     en: "Digital Engineering & Health AI · Full-Stack · Web products",
   } satisfies LocalizedString,
+  /** Set to "/cv-ilias-kharbouch.pdf" once the file is in /public — until then the CV button requests it by email. */
+  cv: null as string | null,
   portrait: "/images/ilias-portrait.jpg",
   avatarHero: "/images/ilias-hero-photo.jpg",
+  avatarAthlete: "/images/ilias-sailing-race.jpg",
   avatarAbout: "/images/ilias-avatar-about.jpg",
   avatarWork: "/images/ilias-avatar-work.jpg",
 };
 
+export type Mode = "engineer" | "athlete";
+
+/** Hero copy for each side of the profile — switched by the Ingénieur / Athlète toggle. */
+export const heroModes: Record<
+  Mode,
+  {
+    toggle: LocalizedString;
+    badge: LocalizedString;
+    headline: LocalizedString;
+    pitch: LocalizedString;
+    tags: LocalizedString[];
+    primary: { label: LocalizedString; href: string };
+    secondary: { label: LocalizedString; href: string };
+  }
+> = {
+  engineer: {
+    toggle: { fr: "Ingénieur", en: "Engineer" },
+    badge: { fr: "Ouvert aux stages ingénieur & missions", en: "Open to engineering internships & projects" },
+    headline: {
+      fr: "Je construis des produits web et de l'IA santé qui tournent en production.",
+      en: "I build web products and health AI that run in production.",
+    },
+    pitch: {
+      fr: "Étudiant ingénieur Génie Digital & IA en Santé (Suptech Santé). CRM, machine learning, automation — du besoin à la mise en ligne.",
+      en: "Digital Engineering & Health AI student (Suptech Santé). CRMs, machine learning, automation — from need to launch.",
+    },
+    tags: [
+      { fr: "</> Full-Stack", en: "</> Full-Stack" },
+      { fr: "IA · ML · Santé", en: "AI · ML · Health" },
+      { fr: "5 produits", en: "5 products" },
+    ],
+    primary: { label: { fr: "Voir les projets", en: "View projects" }, href: "#work" },
+    secondary: { label: { fr: "Me contacter", en: "Contact me" }, href: "#contact" },
+  },
+  athlete: {
+    toggle: { fr: "Athlète", en: "Athlete" },
+    badge: { fr: "Ouvert aux partenariats & sponsors", en: "Open to partnerships & sponsors" },
+    headline: {
+      fr: "Champion du Maroc ILCA 7, cap sur le haut niveau international.",
+      en: "Morocco ILCA 7 champion, heading for the international top level.",
+    },
+    pitch: {
+      fr: "Onze ans de voile, représentant voile auprès du CNOM. Une image d'exigence et de régularité pour les marques qui veulent s'y associer.",
+      en: "Eleven years of sailing, sailing representative with the CNOM. An image of rigor and consistency for brands that want to join the journey.",
+    },
+    tags: [
+      { fr: "ILCA 7 · CNOM", en: "ILCA 7 · CNOM" },
+      { fr: "Champion du Maroc", en: "Morocco champion" },
+      { fr: "Mondial U21", en: "U21 Worlds" },
+    ],
+    primary: { label: { fr: "Devenir partenaire", en: "Become a partner" }, href: "#contact" },
+    secondary: { label: { fr: "Mon palmarès", en: "My results" }, href: "#sailing" },
+  },
+};
+
+export const stats: { value: number; suffix?: string; label: LocalizedString }[] = [
+  { value: 11, label: { fr: "ans de voile en compétition", en: "years of competitive sailing" } },
+  { value: 5, label: { fr: "produits web & IA construits", en: "web & AI products built" } },
+  { value: 2, label: { fr: "stages Full-Stack & IA", en: "Full-Stack & AI internships" } },
+  { value: 1, label: { fr: "titre de champion du Maroc", en: "Morocco championship title" } },
+];
+
 export const services = [
   {
     id: "develop",
-    title: { fr: "DEVELOP", en: "DEVELOP" },
+    title: { fr: "DÉVELOPPER", en: "DEVELOP" },
     subtitle: { fr: "Full-Stack & CRM", en: "Full-Stack & CRM" },
     body: {
       fr: "Applications web, CRM et APIs — de la compréhension du besoin jusqu'à la mise en production.",
@@ -79,6 +153,15 @@ export const services = [
     body: {
       fr: "Modèles ML, détection d'anomalies, automatisation n8n et IA d'imagerie dans des produits santé & métier.",
       en: "ML models, anomaly detection, n8n automation and imaging AI in health & business products.",
+    },
+  },
+  {
+    id: "partner",
+    title: { fr: "PARTENARIATS", en: "PARTNERSHIPS" },
+    subtitle: { fr: "Athlète ILCA 7 · Image de marque", en: "ILCA 7 athlete · Brand image" },
+    body: {
+      fr: "Visibilité en régate, contenus et prises de parole : une association avec un athlète-ingénieur qui incarne performance et innovation.",
+      en: "Race-course visibility, content and talks: a partnership with an athlete-engineer who embodies performance and innovation.",
     },
   },
 ] as const;
@@ -321,6 +404,29 @@ export const projects: Project[] = [
       fr: "Full-Stack — architecture & développement produit",
       en: "Full-Stack — architecture & product development",
     },
+    impact: {
+      fr: "Cours live Zoom & Jitsi intégrés à un parcours d'apprentissage unique",
+      en: "Live Zoom & Jitsi classes built into a single learning path",
+    },
+    caseStudy: {
+      context: {
+        fr: "Les écoles de langues jonglent entre outils de visio, supports de cours et suivi des élèves — rarement au même endroit.",
+        en: "Language schools juggle video tools, course material and student tracking — rarely in one place.",
+      },
+      problem: {
+        fr: "Proposer une plateforme d'apprentissage de l'allemand capable d'accueillir d'autres langues, avec des cours en direct sans friction pour l'élève.",
+        en: "Deliver a German-learning platform that can scale to other languages, with frictionless live classes for students.",
+      },
+      solution: [
+        { fr: "Architecture multi-langues pensée pour scaler (allemand en premier)", en: "Multi-language architecture designed to scale (German first)" },
+        { fr: "Création et lancement des sessions live via l'API Zoom", en: "Live sessions created and launched through the Zoom API" },
+        { fr: "Webhooks Jitsi pour suivre présence et fin de cours", en: "Jitsi webhooks to track attendance and class completion" },
+      ],
+      result: {
+        fr: "Produit en cours de développement : socle technique et intégrations visio en place, ouverture progressive aux premiers élèves.",
+        en: "Product in development: technical foundation and video integrations in place, gradually opening to first students.",
+      },
+    },
     logo: "/images/projects/langlearn.svg",
     logoMode: "contain-dark",
     cover: "/images/projects/langlearn-cover.jpg",
@@ -355,6 +461,29 @@ export const projects: Project[] = [
     role: {
       fr: "Full-Stack · Commercialisation Maroc",
       en: "Full-Stack · Morocco GTM",
+    },
+    impact: {
+      fr: "Du code au terrain : produit et lancement commercial au Maroc",
+      en: "From code to field: product and commercial launch in Morocco",
+    },
+    caseStudy: {
+      context: {
+        fr: "VetoCRM est une solution CRM française dédiée aux cliniques vétérinaires : rendez-vous, dossiers patients, relation client.",
+        en: "VetoCRM is a French CRM built for veterinary clinics: appointments, patient records, client relationships.",
+      },
+      problem: {
+        fr: "Faire évoluer le produit tout en l'adaptant à un nouveau marché — le Maroc — où il faut convaincre les cliniques une par une.",
+        en: "Keep evolving the product while adapting it to a new market — Morocco — where clinics must be won one by one.",
+      },
+      solution: [
+        { fr: "Développement continu de modules CRM vétérinaires", en: "Continuous development of veterinary CRM modules" },
+        { fr: "Automatisations n8n pour fluidifier les opérations", en: "n8n automations to streamline operations" },
+        { fr: "Stratégie go-to-market et démarchage des cliniques marocaines", en: "Go-to-market strategy and outreach to Moroccan clinics" },
+      ],
+      result: {
+        fr: "Double casquette rare pour un profil junior : je construis le produit et je le vends — une boucle de feedback directe entre terrain et code.",
+        en: "A rare dual role for a junior profile: I build the product and sell it — a direct feedback loop between the field and the code.",
+      },
     },
     url: "https://www.vetocrm.com",
     logo: "/images/projects/vetocrm-real.png",
@@ -392,6 +521,29 @@ export const projects: Project[] = [
       fr: "Full-Stack · ML · IA santé — TisaConsulting",
       en: "Full-Stack · ML · Health AI — TisaConsulting",
     },
+    impact: {
+      fr: "CRM, modèle anti-fraude et IA d'imagerie livrés en 3 mois",
+      en: "CRM, fraud model and imaging AI delivered in 3 months",
+    },
+    caseStudy: {
+      context: {
+        fr: "Un centre de radiologie gérait patients, examens et facturation avec des outils dispersés, sans détection des anomalies.",
+        en: "A radiology center managed patients, exams and billing with scattered tools and no anomaly detection.",
+      },
+      problem: {
+        fr: "Centraliser l'activité dans un CRM métier, repérer automatiquement les dossiers suspects et assister la lecture des images.",
+        en: "Centralize operations in a business CRM, automatically flag suspicious records and assist image reading.",
+      },
+      solution: [
+        { fr: "CRM radiologie : patients, examens, suivi et facturation", en: "Radiology CRM: patients, exams, tracking and billing" },
+        { fr: "Modèle ML (clustering) de détection de fraude et d'anomalies", en: "ML model (clustering) for fraud and anomaly detection" },
+        { fr: "Module d'IA d'imagerie médicale intégré au parcours", en: "Medical imaging AI module built into the workflow" },
+      ],
+      result: {
+        fr: "Stage de 3 mois chez TisaConsulting conclu par la livraison des trois briques — gestion, data et IA — dans un même produit.",
+        en: "3-month internship at TisaConsulting concluded with all three building blocks — operations, data and AI — shipped in one product.",
+      },
+    },
     logo: "/images/projects/radiology.jpg",
     logoMode: "cover",
     cover: "/images/projects/radiology.jpg",
@@ -426,6 +578,29 @@ export const projects: Project[] = [
     role: {
       fr: "Full-Stack — conception, développement, livraison",
       en: "Full-Stack — design, build, ship",
+    },
+    impact: {
+      fr: "Site + CRM livrés et en production pour une PME française",
+      en: "Site + CRM shipped and live for a French SME",
+    },
+    caseStudy: {
+      context: {
+        fr: "Salis 3 Hottes est une PME française qui avait besoin d'exister en ligne et de structurer son suivi commercial.",
+        en: "Salis 3 Hottes is a French SME that needed an online presence and a structured sales process.",
+      },
+      problem: {
+        fr: "Sans site crédible ni outil de suivi, les demandes se perdaient et l'activité était difficile à piloter.",
+        en: "Without a credible site or tracking tool, leads got lost and operations were hard to steer.",
+      },
+      solution: [
+        { fr: "Site vitrine responsive orienté conversion", en: "Conversion-focused responsive marketing site" },
+        { fr: "CRM interne : leads, clients, suivi commercial", en: "Internal CRM: leads, clients, sales follow-up" },
+        { fr: "Parcours complet lead → client et back-office", en: "Full lead → client pipeline and back-office" },
+      ],
+      result: {
+        fr: "Projet mené de bout en bout — conception, développement, mise en ligne — et utilisé au quotidien par l'entreprise.",
+        en: "Delivered end to end — design, build, launch — and used daily by the company.",
+      },
     },
     url: "https://salis3hottes.fr",
     logo: "/images/projects/salis-logo.png",
@@ -462,6 +637,29 @@ export const projects: Project[] = [
     role: {
       fr: "Développement Full-Stack — TisaConsulting",
       en: "Full-Stack development — TisaConsulting",
+    },
+    impact: {
+      fr: "Données temps réel, dashboards et publication LinkedIn automatisée",
+      en: "Real-time data, dashboards and automated LinkedIn publishing",
+    },
+    caseStudy: {
+      context: {
+        fr: "CommoHedge aide à la décision sur les marchés des matières premières et des devises, où chaque minute compte.",
+        en: "CommoHedge supports decisions on commodity and FX markets, where every minute counts.",
+      },
+      problem: {
+        fr: "Rendre lisibles des données de marché en temps réel et faire connaître l'application sans y passer des heures.",
+        en: "Make real-time market data readable and promote the app without spending hours on it.",
+      },
+      solution: [
+        { fr: "Intégration d'APIs de données en temps réel", en: "Real-time data API integration" },
+        { fr: "Dashboards interactifs pour l'aide à la décision", en: "Interactive decision-support dashboards" },
+        { fr: "Workflows n8n qui publient automatiquement sur LinkedIn", en: "n8n workflows that publish to LinkedIn automatically" },
+      ],
+      result: {
+        fr: "Stage de 2 mois chez TisaConsulting : application en ligne et communication produit automatisée.",
+        en: "2-month internship at TisaConsulting: app live and product communication automated.",
+      },
     },
     url: "https://www.commohedge.com",
     logo: "/images/projects/commohedge-logo.png",
@@ -578,37 +776,6 @@ export const experience: Cap[] = [
       en: "Radiology CRM, fraud/anomaly ML detection and medical imaging AI.",
     },
     status: "shipped",
-  },
-  {
-    id: "salis-work",
-    kind: "work",
-    year: { fr: "2026", en: "2026" },
-    title: {
-      fr: "Site & CRM — Salis 3 Hottes",
-      en: "Site & CRM — Salis 3 Hottes",
-    },
-    company: { fr: "Salis 3 Hottes", en: "Salis 3 Hottes" },
-    detail: {
-      fr: "Livraison du site public et du CRM métier pour piloter l'activité de la boîte.",
-      en: "Shipped the public site and business CRM to run the company's operations.",
-    },
-    url: "https://salis3hottes.fr",
-    status: "shipped",
-  },
-  {
-    id: "lang-work",
-    kind: "work",
-    year: { fr: "Maintenant", en: "Now" },
-    title: {
-      fr: "German Academy — apprentissage de langues",
-      en: "German Academy — language learning",
-    },
-    company: { fr: "Produit en cours", en: "Product in progress" },
-    detail: {
-      fr: "German Academy : plateforme scalable (focus allemand) avec Zoom API et webhooks Jitsi — en développement.",
-      en: "German Academy: scalable platform (German-first) with Zoom API and Jitsi webhooks — in development.",
-    },
-    status: "ongoing",
   },
 ];
 
