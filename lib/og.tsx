@@ -1,11 +1,23 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { site } from "@/content/data";
 
 export const ogSize = { width: 1200, height: 630 };
 
+// Files in /public are not bundled into serverless functions on Vercel, so fall back to fetching them.
+async function loadPublicFile(publicPath: string) {
+  try {
+    return await readFile(join(process.cwd(), "public", publicPath));
+  } catch {
+    const res = await fetch(`${site.url}${publicPath}`);
+    if (!res.ok) throw new Error(`OG image fetch failed: ${res.status}`);
+    return Buffer.from(await res.arrayBuffer());
+  }
+}
+
 async function toDataUri(publicPath: string) {
-  const file = await readFile(join(process.cwd(), "public", publicPath));
+  const file = await loadPublicFile(publicPath);
   const ext = publicPath.split(".").pop()?.toLowerCase();
   const mime = ext === "png" ? "image/png" : "image/jpeg";
   return `data:${mime};base64,${file.toString("base64")}`;
