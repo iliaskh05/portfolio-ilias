@@ -18,6 +18,42 @@ const topicLabels: Record<(typeof contactTopics)[number], { fr: string; en: stri
 const fieldClass =
   "w-full rounded-2xl border border-[var(--line)] bg-[var(--surface-strong)] px-4 py-3 text-sm text-ink outline-none transition placeholder:text-muted focus:border-accent/60 focus:shadow-[0_0_0_4px_var(--accent-glow)]";
 
+async function sendViaFormSubmit(data: ContactInput, locale: "fr" | "en") {
+  const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(site.email)}`, {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      name: data.name,
+      email: data.email,
+      topic: topicLabels[data.topic][locale],
+      message: data.message,
+      _subject: `Portfolio [${topicLabels[data.topic][locale]}] — ${data.name}`,
+      _replyto: data.email,
+      _template: "table",
+      _captcha: "false",
+      _honey: "",
+    }),
+  });
+
+  const json = (await res.json().catch(() => ({}))) as {
+    success?: string | boolean;
+    message?: string;
+    error?: string;
+  };
+
+  if (!res.ok) {
+    throw new Error(json.message || json.error || "formsubmit_failed");
+  }
+
+  const raw = `${json.success ?? ""} ${json.message ?? ""}`.toLowerCase();
+  return {
+    needsActivation: raw.includes("confirm") || raw.includes("activate") || raw.includes("activation"),
+  };
+}
+
 export function ContactForm({ locale }: { locale: "fr" | "en" }) {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "activate" | "error">("idle");
   const {
@@ -36,19 +72,30 @@ export function ContactForm({ locale }: { locale: "fr" | "en" }) {
   const onSubmit = async (data: ContactInput) => {
     setStatus("sending");
     try {
-      const res = await fetch("/api/contact", {
+      // Prefer Formspree via API when configured; otherwise FormSubmit from the browser
+      // (FormSubmit blocks many Vercel serverless IPs with 403).
+      const apiRes = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
-      const json = (await res.json()) as {
+      const apiJson = (await apiRes.json()) as {
+        ok?: boolean;
+        useClientProvider?: boolean;
         error?: string;
-        needsActivation?: boolean;
       };
-      if (!res.ok) throw new Error(json.error || "send_failed");
+
+      let needsActivation = false;
+
+      if (apiJson.useClientProvider) {
+        const result = await sendViaFormSubmit(data, locale);
+        needsActivation = result.needsActivation;
+      } else if (!apiRes.ok || !apiJson.ok) {
+        throw new Error(apiJson.error || "send_failed");
+      }
 
       track("contact_submit", { topic: data.topic });
-      setStatus(json.needsActivation ? "activate" : "sent");
+      setStatus(needsActivation ? "activate" : "sent");
       reset({ topic: data.topic, name: "", email: "", message: "" });
     } catch {
       setStatus("error");
@@ -135,13 +182,13 @@ export function ContactForm({ locale }: { locale: "fr" | "en" }) {
               ? t("Message envoyé. Je vous réponds sous 48 h.", "Message sent. I'll reply within 48h.")
               : status === "activate"
                 ? t(
-                    `Ouvrez le mail de FormSubmit reçu sur ${site.email} et cliquez sur le lien d'activation (une seule fois). Ensuite les messages arriveront.`,
-                    `Open the FormSubmit email sent to ${site.email} and click the activation link once. Messages will then arrive.`
+                    `Premier envoi : ouvrez le mail reçu sur ${site.email}, cliquez le lien d'activation FormSubmit (une fois), puis renvoyez le formulaire.`,
+                    `First send: open the email at ${site.email}, click the FormSubmit activation link once, then submit again.`
                   )
                 : status === "error"
                   ? t(
-                      `Envoi impossible. Écrivez-moi directement : ${site.email}`,
-                      `Could not send. Email me directly: ${site.email}`
+                      `Envoi impossible. Écrivez-moi : ${site.email}`,
+                      `Could not send. Email me: ${site.email}`
                     )
                   : t("Réponse sous 48 h.", "Reply within 48h.")}
           </motion.p>
