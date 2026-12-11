@@ -196,7 +196,19 @@ export function Hero() {
               </a>
             </Magnetic>
             <Magnetic>
-              <CvButton locale={locale} />
+              {mode === "athlete" ? (
+                <a
+                  href={site.sponsoringDossier}
+                  download
+                  onClick={() => track("cv_click", { from: "hero_sponsoring" })}
+                  className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-5 py-3 text-sm font-semibold text-ink transition hover:border-accent/40 hover:text-accent"
+                >
+                  {content.secondary.label[locale]}
+                  <span aria-hidden>↓</span>
+                </a>
+              ) : (
+                <CvButton locale={locale} />
+              )}
             </Magnetic>
             <Magnetic strength={0.5}>
               <a

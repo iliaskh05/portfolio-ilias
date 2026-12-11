@@ -2,11 +2,15 @@
 
 import Image from "next/image";
 import { useLocale } from "next-intl";
-import { sailing } from "@/content/data";
+import { sailing, site } from "@/content/data";
+import { useMode } from "@/components/system/ModeProvider";
 import { Reveal, RevealGroup, RevealItem } from "@/components/system/Reveal";
+import { track } from "@/lib/analytics";
 
 export function Sailing() {
   const locale = useLocale() as "fr" | "en";
+  const { mode } = useMode();
+  const isAthlete = mode === "athlete";
 
   return (
     <section
@@ -24,15 +28,54 @@ export function Sailing() {
       />
 
       <div className="relative mx-auto w-full max-w-content">
+        {!isAthlete ? (
+          <Reveal className="mb-8 max-w-2xl">
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.28em] text-muted">
+              {locale === "fr" ? "En dehors du code" : "Beyond the code"}
+            </p>
+            <p className="text-sm leading-relaxed text-muted md:text-[15px]">
+              {locale === "fr"
+                ? "La voile reste une discipline personnelle — séparée du parcours ingénieur, mais utile pour la prise de décision et l’endurance sur les projets."
+                : "Sailing stays a personal discipline — separate from the engineering path, but useful for decision-making and endurance on projects."}
+            </p>
+          </Reveal>
+        ) : null}
+
         <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 xl:gap-16">
           <Reveal>
             <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-accent-soft">
-              {sailing.label[locale]}
+              {isAthlete
+                ? locale === "fr"
+                  ? "Athlète ILCA 7"
+                  : "ILCA 7 athlete"
+                : sailing.label[locale]}
             </p>
             <h2 className="max-w-xl text-[clamp(1.85rem,4.5vw,3.25rem)] font-extrabold leading-[1.08] tracking-tight text-ink">
-              {sailing.title[locale]}
+              {isAthlete
+                ? locale === "fr"
+                  ? "Projet olympique ILCA 7 — dossier partenaires."
+                  : "ILCA 7 Olympic project — partner deck."
+                : sailing.title[locale]}
             </h2>
-            <p className="mt-5 max-w-xl text-sm leading-relaxed text-muted md:text-[15px]">{sailing.body[locale]}</p>
+            <p className="mt-5 max-w-xl text-sm leading-relaxed text-muted md:text-[15px]">
+              {isAthlete
+                ? locale === "fr"
+                  ? "Champion du Maroc, représentant CNOM. Calendrier international 2026–2027, packs de sponsoring et retours de visibilité — tout est dans le dossier."
+                  : "Morocco champion, CNOM representative. 2026–2027 international calendar, sponsorship packs and visibility returns — all in the deck."
+                : sailing.body[locale]}
+            </p>
+
+            {isAthlete ? (
+              <a
+                href={site.sponsoringDossier}
+                download
+                onClick={() => track("cv_click", { from: "sailing_sponsoring" })}
+                className="mt-7 inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-semibold text-white shadow-[0_12px_36px_var(--accent-glow)] transition hover:bg-accent-soft"
+              >
+                {locale === "fr" ? "Télécharger le dossier sponsoring" : "Download sponsoring deck"}
+                <span aria-hidden>↓</span>
+              </a>
+            ) : null}
           </Reveal>
 
           <Reveal delay={0.06} className="relative mx-auto w-full max-w-[540px] lg:mx-0 lg:max-w-none">
@@ -46,7 +89,6 @@ export function Sailing() {
                 priority
               />
 
-              {/* Edge fades — merge photo into page atmosphere */}
               <div
                 aria-hidden
                 className="pointer-events-none absolute inset-0"
@@ -87,23 +129,25 @@ export function Sailing() {
           ))}
         </RevealGroup>
 
-        <div className="mt-12">
-          <Reveal>
-            <h3 className="mb-4 text-[11px] font-semibold uppercase tracking-[0.24em] text-accent-soft">
-              {locale === "fr" ? "Ce que ça apporte au métier" : "What it brings to the work"}
-            </h3>
-          </Reveal>
-          <RevealGroup className="grid gap-4 md:grid-cols-3">
-            {sailing.transfers.map((item) => (
-              <RevealItem key={item.title.en}>
-                <div className="h-full rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-5 py-5 backdrop-blur transition-colors duration-300 hover:border-accent/35">
-                  <p className="text-sm font-semibold text-accent">{item.title[locale]}</p>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">{item.detail[locale]}</p>
-                </div>
-              </RevealItem>
-            ))}
-          </RevealGroup>
-        </div>
+        {!isAthlete ? (
+          <div className="mt-12">
+            <Reveal>
+              <h3 className="mb-4 text-[11px] font-semibold uppercase tracking-[0.24em] text-accent-soft">
+                {locale === "fr" ? "Ce que ça apporte au métier" : "What it brings to the work"}
+              </h3>
+            </Reveal>
+            <RevealGroup className="grid gap-4 md:grid-cols-3">
+              {sailing.transfers.map((item) => (
+                <RevealItem key={item.title.en}>
+                  <div className="h-full rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-5 py-5 backdrop-blur transition-colors duration-300 hover:border-accent/35">
+                    <p className="text-sm font-semibold text-accent">{item.title[locale]}</p>
+                    <p className="mt-2 text-sm leading-relaxed text-muted">{item.detail[locale]}</p>
+                  </div>
+                </RevealItem>
+              ))}
+            </RevealGroup>
+          </div>
+        ) : null}
       </div>
     </section>
   );

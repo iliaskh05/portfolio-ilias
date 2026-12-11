@@ -3,8 +3,8 @@
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale } from "next-intl";
-import { motion, AnimatePresence } from "framer-motion";
-import { competencies, type Competency } from "@/content/data";
+import { AnimatePresence, motion } from "framer-motion";
+import { competencies, skillKeyCategories, site, type Competency } from "@/content/data";
 import { cn } from "@/lib/utils";
 import { Reveal } from "@/components/system/Reveal";
 
@@ -30,6 +30,15 @@ function BrandLogo({
   );
 }
 
+function orbitPoint(index: number, total: number, radius = 42) {
+  // Start at top, clockwise
+  const angle = (Math.PI * 2 * index) / total - Math.PI / 2;
+  return {
+    x: 50 + radius * Math.cos(angle),
+    y: 50 + radius * Math.sin(angle),
+  };
+}
+
 export function TechStack() {
   const locale = useLocale() as "fr" | "en";
   const [activeId, setActiveId] = useState<string>(competencies[0].id);
@@ -41,24 +50,20 @@ export function TechStack() {
     return map;
   }, []);
 
-  const active = byId.get(activeId) ?? competencies[0];
-  const activeColor = active.brand;
+  const nodes = useMemo(
+    () =>
+      competencies.map((skill, index) => ({
+        skill,
+        ...orbitPoint(index, competencies.length),
+      })),
+    []
+  );
 
-  const edges = useMemo(() => {
-    const seen = new Set<string>();
-    const list: { a: Competency; b: Competency }[] = [];
-    for (const node of competencies) {
-      for (const link of node.links) {
-        const key = [node.id, link].sort().join(":");
-        if (seen.has(key)) continue;
-        const other = byId.get(link);
-        if (!other) continue;
-        seen.add(key);
-        list.push({ a: node, b: other });
-      }
-    }
-    return list;
-  }, [byId]);
+  const active = byId.get(activeId) ?? competencies[0];
+  const activeIndex = competencies.findIndex((c) => c.id === activeId);
+  const activeColor = active.brand;
+  const category = skillKeyCategories[active.category];
+  const connected = active.links.map((id) => byId.get(id)).filter(Boolean) as Competency[];
 
   const selectSkill = (id: string) => {
     if (hoverTimer.current) clearTimeout(hoverTimer.current);
@@ -89,10 +94,10 @@ export function TechStack() {
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute left-1/2 top-[28%] h-[420px] w-[420px] -translate-x-1/2 rounded-full bg-accent/18 blur-[140px]"
+        className="pointer-events-none absolute left-[22%] top-[32%] h-[380px] w-[380px] -translate-x-1/2 rounded-full bg-accent/16 blur-[140px]"
       />
 
-      <Reveal className="relative mx-auto mb-8 w-full max-w-content text-center md:mb-10">
+      <Reveal className="relative mx-auto mb-10 w-full max-w-content text-center md:mb-12">
         <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-accent-soft">
           {locale === "fr" ? "Compétences" : "Skills"}
         </p>
@@ -101,35 +106,63 @@ export function TechStack() {
         </h2>
         <p className="mx-auto mt-3 max-w-xl text-sm text-muted">
           {locale === "fr"
-            ? "Les technologies que j’utilise vraiment — Full-Stack, data, IA santé, automation et design."
-            : "Technologies I actually ship with — Full-Stack, data, health AI, automation and design."}
+            ? "Les outils que j’utilise vraiment — web, data, backends et automation."
+            : "Tools I actually ship with — web, data, backends and automation."}
         </p>
       </Reveal>
 
-      <div className="relative mx-auto w-full max-w-content">
-        <div className="relative mx-auto h-[320px] w-full max-w-3xl overflow-visible sm:h-[360px] md:h-[400px]">
-          <div className="absolute inset-0 rounded-[2rem] border border-[var(--line)] bg-[var(--surface)]/55 shadow-[0_30px_80px_rgba(0,0,0,0.16)] backdrop-blur-md" />
+      <div className="relative mx-auto grid w-full max-w-content items-center gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 xl:gap-14">
+        {/* Orbit */}
+        <div className="relative mx-auto aspect-square w-full max-w-[520px]">
+          <div className="absolute inset-[8%] rounded-full border border-dashed border-[var(--line)] opacity-70" />
+          <div className="absolute inset-[22%] rounded-full border border-dashed border-[var(--line)] opacity-45" />
 
           <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
-            {edges.map(({ a, b }) => {
-              const linked = a.id === activeId || b.id === activeId;
+            {nodes.map(({ skill, x, y }) => {
+              const linked = active.links.includes(skill.id) || skill.id === activeId;
               return (
                 <line
-                  key={`${a.id}-${b.id}`}
-                  x1={`${a.x}%`}
-                  y1={`${a.y}%`}
-                  x2={`${b.x}%`}
-                  y2={`${b.y}%`}
+                  key={`spoke-${skill.id}`}
+                  x1="50%"
+                  y1="50%"
+                  x2={`${x}%`}
+                  y2={`${y}%`}
                   stroke={linked ? activeColor : "var(--line)"}
-                  strokeWidth={linked ? 1.7 : 1}
-                  strokeOpacity={linked ? 0.85 : 0.35}
+                  strokeWidth={linked ? 1.5 : 1}
+                  strokeOpacity={linked ? 0.75 : 0.28}
+                  strokeDasharray={linked ? "3 5" : "2 6"}
+                />
+              );
+            })}
+            {connected.map((other) => {
+              const from = nodes.find((n) => n.skill.id === activeId);
+              const to = nodes.find((n) => n.skill.id === other.id);
+              if (!from || !to) return null;
+              return (
+                <line
+                  key={`link-${activeId}-${other.id}`}
+                  x1={`${from.x}%`}
+                  y1={`${from.y}%`}
+                  x2={`${to.x}%`}
+                  y2={`${to.y}%`}
+                  stroke={activeColor}
+                  strokeWidth={1.4}
+                  strokeOpacity={0.55}
+                  strokeDasharray="4 6"
                 />
               );
             })}
           </svg>
 
-          {competencies.map((skill) => {
+          <div className="absolute left-1/2 top-1/2 z-10 flex h-24 w-24 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface-strong)] shadow-[0_16px_40px_rgba(0,0,0,0.28)] md:h-28 md:w-28">
+            <span className="font-display text-2xl font-extrabold tracking-[0.08em] text-ink md:text-3xl">
+              {site.monogram}
+            </span>
+          </div>
+
+          {nodes.map(({ skill, x, y }) => {
             const isActive = skill.id === activeId;
+            const isLinked = active.links.includes(skill.id);
 
             return (
               <button
@@ -138,85 +171,123 @@ export function TechStack() {
                 onMouseEnter={() => selectSkill(skill.id)}
                 onFocus={() => setActiveId(skill.id)}
                 onClick={() => setActiveId(skill.id)}
-                className="absolute z-10 -translate-x-1/2 -translate-y-1/2 outline-none"
-                style={{ left: `${skill.x}%`, top: `${skill.y}%` }}
+                className="absolute z-20 -translate-x-1/2 -translate-y-1/2 outline-none"
+                style={{ left: `${x}%`, top: `${y}%` }}
                 aria-pressed={isActive}
                 aria-label={skill.label[locale]}
               >
                 <span
                   className={cn(
-                    "relative flex h-14 w-14 items-center justify-center rounded-full border bg-[var(--surface-strong)] transition-[transform,box-shadow,border-color] duration-200 md:h-16 md:w-16",
+                    "relative flex h-14 w-14 items-center justify-center rounded-full border bg-[var(--surface-strong)] transition-[transform,box-shadow,border-color] duration-200 md:h-[4.25rem] md:w-[4.25rem]",
                     isActive ? "scale-110" : "hover:scale-105"
                   )}
                   style={{
-                    borderColor: isActive ? skill.brand : "var(--line)",
+                    borderColor: isActive || isLinked ? skill.brand : "var(--line)",
                     boxShadow: isActive
-                      ? `0 0 0 1px ${skill.brand}55, 0 0 28px ${skill.brand}55, 0 10px 24px rgba(0,0,0,0.22)`
-                      : "0 8px 22px rgba(0,0,0,0.14)",
+                      ? `0 0 0 1px ${skill.brand}55, 0 0 32px ${skill.brand}55, 0 12px 28px rgba(0,0,0,0.25)`
+                      : isLinked
+                        ? `0 0 18px ${skill.brand}33`
+                        : "0 8px 22px rgba(0,0,0,0.14)",
                   }}
                 >
                   <BrandLogo skill={skill} size={26} />
                 </span>
+                <span
+                  className={cn(
+                    "mt-2 block whitespace-nowrap text-center text-[10px] font-semibold uppercase tracking-[0.12em]",
+                    isActive ? "text-ink" : "text-muted"
+                  )}
+                >
+                  {skill.card[locale]}
+                </span>
               </button>
             );
           })}
         </div>
 
-        <div className="relative z-20 mx-auto mt-6 min-h-[108px] w-full max-w-xl">
+        {/* Detail card */}
+        <div className="relative min-h-[340px] w-full">
           <AnimatePresence mode="wait">
             <motion.div
               key={active.id}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.18 }}
-              className="rounded-2xl border px-4 py-4 backdrop-blur-xl md:px-5"
+              initial={{ opacity: 0, y: 12, filter: "blur(4px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
+              transition={{ duration: 0.22 }}
+              className="rounded-[1.75rem] border bg-[var(--surface)]/80 p-5 shadow-[0_30px_80px_rgba(0,0,0,0.22)] backdrop-blur-xl md:p-7"
               style={{
-                borderColor: `${activeColor}66`,
-                background: "var(--surface)",
-                boxShadow: `0 16px 40px rgba(0,0,0,0.18), 0 0 20px ${activeColor}33`,
+                borderColor: `${activeColor}55`,
+                boxShadow: `0 30px 80px rgba(0,0,0,0.22), 0 0 28px ${activeColor}22`,
               }}
             >
-              <div className="flex items-start gap-3">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--surface-strong)]">
-                  <BrandLogo skill={active} size={24} />
+              <div className="flex items-start justify-between gap-4">
+                <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[var(--line)] bg-[var(--surface-strong)]">
+                  <BrandLogo skill={active} size={30} />
                 </span>
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-ink md:text-base">{active.label[locale]}</p>
-                  <p className="mt-1 text-xs leading-relaxed text-muted md:text-sm">{active.description[locale]}</p>
+                <span
+                  className="rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em]"
+                  style={{
+                    color: category.color,
+                    background: `${category.color}18`,
+                    border: `1px solid ${category.color}44`,
+                  }}
+                >
+                  {category.label[locale]}
+                </span>
+              </div>
+
+              <h3 className="mt-5 text-2xl font-extrabold tracking-tight text-ink md:text-3xl">
+                {active.label[locale]}
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-muted md:text-[15px]">{active.description[locale]}</p>
+
+              <div className="mt-6">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-accent-soft">
+                  {locale === "fr" ? "Utilisée dans" : "Used in"}
+                </p>
+                <p className="mt-2 font-serif text-base italic text-ink/90 md:text-lg">{active.usedIn[locale]}</p>
+              </div>
+
+              {connected.length > 0 ? (
+                <div className="mt-6">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-accent-soft">
+                    {locale === "fr" ? "Connectée à" : "Connected to"}
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {connected.map((skill) => (
+                      <button
+                        key={skill.id}
+                        type="button"
+                        onClick={() => setActiveId(skill.id)}
+                        className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface-strong)] px-3 py-1.5 text-xs font-medium text-ink transition hover:border-accent/40"
+                      >
+                        <BrandLogo skill={skill} size={16} />
+                        {skill.card[locale]}
+                      </button>
+                    ))}
+                  </div>
                 </div>
+              ) : null}
+
+              <div className="mt-8 flex items-center justify-between gap-4">
+                <div className="flex items-center gap-1.5" aria-hidden>
+                  {competencies.map((skill, index) => (
+                    <span
+                      key={skill.id}
+                      className="h-[3px] rounded-full transition-all duration-200"
+                      style={{
+                        width: index === activeIndex ? 22 : 10,
+                        background: index === activeIndex ? activeColor : "var(--line)",
+                      }}
+                    />
+                  ))}
+                </div>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">
+                  {locale === "fr" ? "Survolez ou touchez une techno" : "Hover or tap a technology"}
+                </p>
               </div>
             </motion.div>
           </AnimatePresence>
-        </div>
-
-        <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-5 lg:grid-cols-5">
-          {competencies.map((skill) => {
-            const isActive = skill.id === activeId;
-
-            return (
-              <button
-                key={`card-${skill.id}`}
-                type="button"
-                onMouseEnter={() => selectSkill(skill.id)}
-                onFocus={() => setActiveId(skill.id)}
-                onClick={() => setActiveId(skill.id)}
-                className={cn(
-                  "rounded-2xl border px-3 py-4 text-center transition-all duration-200",
-                  isActive ? "bg-[var(--surface-strong)]" : "bg-[var(--surface)] hover:border-accent/30"
-                )}
-                style={{
-                  borderColor: isActive ? skill.brand : "var(--line)",
-                  boxShadow: isActive ? `0 0 24px ${skill.brand}35` : undefined,
-                }}
-              >
-                <span className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--surface-strong)]">
-                  <BrandLogo skill={skill} size={24} />
-                </span>
-                <p className="text-[11px] font-semibold leading-tight text-ink md:text-xs">{skill.card[locale]}</p>
-              </button>
-            );
-          })}
         </div>
       </div>
     </section>

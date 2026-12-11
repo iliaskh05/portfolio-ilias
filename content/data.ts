@@ -67,6 +67,7 @@ export const site = {
   } satisfies LocalizedString,
   /** Set to "/cv-ilias-kharbouch.pdf" once the file is in /public — until then the CV button requests it by email. */
   cv: null as string | null,
+  sponsoringDossier: "/dossier-sponsoring-ilias-kharbouch.pdf",
   portrait: "/images/ilias-portrait.jpg",
   avatarHero: "/images/ilias-hero-photo.jpg",
   avatarAthlete: "/images/ilias-sailing-race.jpg",
@@ -97,12 +98,12 @@ export const heroModes: Record<
       en: "I build web products and health AI that run in production.",
     },
     pitch: {
-      fr: "Étudiant ingénieur Génie Digital & IA en Santé (Suptech Santé). CRM, machine learning, automation — du besoin à la mise en ligne.",
-      en: "Digital Engineering & Health AI student (Suptech Santé). CRMs, machine learning, automation — from need to launch.",
+      fr: "Étudiant ingénieur Génie Digital & IA en Santé (Suptech Santé). Web, data/Python, SQL/Oracle et automation — du besoin à la mise en ligne.",
+      en: "Digital Engineering & Health AI student (Suptech Santé). Web, data/Python, SQL/Oracle and automation — from need to launch.",
     },
     tags: [
       { fr: "</> Full-Stack", en: "</> Full-Stack" },
-      { fr: "IA · ML · Santé", en: "AI · ML · Health" },
+      { fr: "Python · Data", en: "Python · Data" },
       { fr: "5 produits", en: "5 products" },
     ],
     primary: { label: { fr: "Voir les projets", en: "View projects" }, href: "#work" },
@@ -125,7 +126,10 @@ export const heroModes: Record<
       { fr: "Mondial U21", en: "U21 Worlds" },
     ],
     primary: { label: { fr: "Devenir partenaire", en: "Become a partner" }, href: "#contact" },
-    secondary: { label: { fr: "Mon palmarès", en: "My results" }, href: "#sailing" },
+    secondary: {
+      label: { fr: "Télécharger le dossier sponsoring", en: "Download sponsoring deck" },
+      href: "/dossier-sponsoring-ilias-kharbouch.pdf",
+    },
   },
 };
 
@@ -140,19 +144,19 @@ export const services = [
   {
     id: "develop",
     title: { fr: "DÉVELOPPER", en: "DEVELOP" },
-    subtitle: { fr: "Full-Stack & CRM", en: "Full-Stack & CRM" },
+    subtitle: { fr: "Full-Stack & APIs", en: "Full-Stack & APIs" },
     body: {
-      fr: "Applications web, CRM et APIs — de la compréhension du besoin jusqu'à la mise en production.",
-      en: "Web apps, CRMs and APIs — from understanding the need through to production.",
+      fr: "Applications web et APIs — de la compréhension du besoin jusqu'à la mise en production.",
+      en: "Web apps and APIs — from understanding the need through to production.",
     },
   },
   {
     id: "ai",
-    title: { fr: "IA APPLIQUÉE", en: "APPLIED AI" },
-    subtitle: { fr: "ML · Automation · Santé", en: "ML · Automation · Health" },
+    title: { fr: "DATA & PYTHON", en: "DATA & PYTHON" },
+    subtitle: { fr: "NumPy · pandas · scikit-learn", en: "NumPy · pandas · scikit-learn" },
     body: {
-      fr: "Modèles ML, détection d'anomalies, automatisation n8n et IA d'imagerie dans des produits santé & métier.",
-      en: "ML models, anomaly detection, n8n automation and imaging AI in health & business products.",
+      fr: "Analyse de données, prototypes ML et automatisation n8n — avec Python et ses bibliothèques, du besoin à l’intégration produit.",
+      en: "Data analysis, ML prototypes and n8n automation — with Python and its libraries, from need to product integration.",
     },
   },
   {
@@ -169,15 +173,17 @@ export const services = [
 export const techStack = [
   "TypeScript",
   "Next.js",
-  "React",
-  "Node.js",
   "Python",
-  "PostgreSQL",
+  "SQL",
+  "Oracle",
+  "HTML",
+  "CSS",
+  "PHP",
+  "Node.js",
   "n8n",
-  "Zoom API",
 ] as const;
 
-export type SkillKeyCategory = "code" | "ai" | "product";
+export type SkillKeyCategory = "code" | "data" | "web" | "product";
 
 export const skillKeyCategories: Record<
   SkillKeyCategory,
@@ -188,31 +194,34 @@ export const skillKeyCategories: Record<
     color: "#67e8f9",
     glow: "rgba(103,232,249,0.5)",
   },
-  ai: {
-    label: { fr: "IA & santé", en: "AI & health" },
+  data: {
+    label: { fr: "Data & Python", en: "Data & Python" },
     color: "#c084fc",
     glow: "rgba(192,132,252,0.55)",
   },
+  web: {
+    label: { fr: "Web", en: "Web" },
+    color: "#38bdf8",
+    glow: "rgba(56,189,248,0.5)",
+  },
   product: {
-    label: { fr: "Produit & delivery", en: "Product & delivery" },
+    label: { fr: "Produit & outils", en: "Product & tools" },
     color: "#f0abfc",
     glow: "rgba(240,171,252,0.45)",
   },
 };
 
-/** Compétences ciblées — parcours Génie Digital / IA Santé / Full-Stack */
+/** Compétences ciblées — outils réellement utilisés */
 export type Competency = {
   id: string;
   label: LocalizedString;
   card: LocalizedString;
   description: LocalizedString;
+  usedIn: LocalizedString;
   category: SkillKeyCategory;
   logo: string;
   brand: string;
   invertOnDark?: boolean;
-  /** Position % dans le graphe */
-  x: number;
-  y: number;
   links: string[];
 };
 
@@ -225,73 +234,134 @@ export const competencies: Competency[] = [
       fr: "Typage strict pour des apps web robustes et maintenables.",
       en: "Strict typing for robust, maintainable web apps.",
     },
+    usedIn: {
+      fr: "Apps Next.js, APIs et produits métier",
+      en: "Next.js apps, APIs and business products",
+    },
     category: "code",
     logo: "/images/skills/typescript.svg",
     brand: "#3178C6",
-    x: 10,
-    y: 36,
-    links: ["nextjs", "node", "sql"],
+    links: ["nextjs", "node", "html", "css"],
   },
   {
     id: "nextjs",
     label: { fr: "Next.js · React", en: "Next.js · React" },
     card: { fr: "Next.js", en: "Next.js" },
     description: {
-      fr: "Interfaces produit, SSR et parcours utilisateur — German Academy, CRMs, sites métier.",
-      en: "Product UIs, SSR and user flows — German Academy, CRMs, business sites.",
+      fr: "Interfaces produit, SSR et parcours utilisateur — plateformes et sites métier.",
+      en: "Product UIs, SSR and user flows — platforms and business sites.",
     },
-    category: "product",
+    usedIn: {
+      fr: "German Academy, VetoCRM, Salis, CommoHedge",
+      en: "German Academy, VetoCRM, Salis, CommoHedge",
+    },
+    category: "web",
     logo: "/images/skills/nextdotjs.svg",
     brand: "#A3A3A3",
     invertOnDark: true,
-    x: 28,
-    y: 16,
-    links: ["typescript", "crm", "node", "canva"],
+    links: ["typescript", "node", "html", "css", "canva"],
   },
   {
     id: "python",
     label: { fr: "Python", en: "Python" },
     card: { fr: "Python", en: "Python" },
     description: {
-      fr: "Scripting data et socle pour modèles ML en contexte santé.",
-      en: "Data scripting and foundation for ML models in health contexts.",
+      fr: "Data et machine learning avec NumPy, pandas et scikit-learn — scripts, modèles et analyses.",
+      en: "Data and machine learning with NumPy, pandas and scikit-learn — scripts, models and analysis.",
     },
-    category: "code",
+    usedIn: {
+      fr: "Détection d'anomalies, data prep, prototypes ML",
+      en: "Anomaly detection, data prep, ML prototypes",
+    },
+    category: "data",
     logo: "/images/skills/python.svg",
     brand: "#3776AB",
-    x: 50,
-    y: 10,
-    links: ["ml", "sql"],
+    links: ["sql", "oracle"],
   },
   {
     id: "sql",
     label: { fr: "SQL · PostgreSQL", en: "SQL · PostgreSQL" },
     card: { fr: "SQL", en: "SQL" },
     description: {
-      fr: "Modélisation et requêtes data pour CRM, dashboards et produits métier.",
-      en: "Data modeling and queries for CRMs, dashboards and business products.",
+      fr: "Modélisation, requêtes et procédures pour dashboards et produits métier.",
+      en: "Modeling, queries and procedures for dashboards and business products.",
     },
-    category: "code",
+    usedIn: {
+      fr: "Requêtes, procédures et bases produit",
+      en: "Queries, procedures and product databases",
+    },
+    category: "data",
     logo: "/images/skills/sql.svg",
     brand: "#4169E1",
-    x: 72,
-    y: 18,
-    links: ["typescript", "python", "node", "crm"],
+    links: ["python", "oracle", "node", "php"],
   },
   {
-    id: "health-ai",
-    label: { fr: "IA Santé", en: "Health AI" },
-    card: { fr: "IA Santé", en: "Health AI" },
+    id: "oracle",
+    label: { fr: "Oracle", en: "Oracle" },
+    card: { fr: "Oracle", en: "Oracle" },
     description: {
-      fr: "IA appliquée à la santé : imagerie, CRM radiologie, parcours métier cliniques.",
-      en: "Applied health AI: imaging, radiology CRM, clinical business flows.",
+      fr: "Bases Oracle, SQL et PL/SQL pour la conception de schémas et la logique métier.",
+      en: "Oracle databases, SQL and PL/SQL for schema design and business logic.",
     },
-    category: "ai",
-    logo: "/images/skills/health-ai.svg",
-    brand: "#C084FC",
-    x: 90,
-    y: 36,
-    links: ["ml", "crm"],
+    usedIn: {
+      fr: "Schémas, requêtes et programmation PL/SQL",
+      en: "Schemas, queries and PL/SQL programming",
+    },
+    category: "data",
+    logo: "/images/skills/oracle.svg",
+    brand: "#F80000",
+    links: ["sql", "python"],
+  },
+  {
+    id: "html",
+    label: { fr: "HTML", en: "HTML" },
+    card: { fr: "HTML", en: "HTML" },
+    description: {
+      fr: "Structure sémantique des interfaces et fondations accessibles du web.",
+      en: "Semantic structure for interfaces and accessible web foundations.",
+    },
+    usedIn: {
+      fr: "Pages, formulaires et composants UI",
+      en: "Pages, forms and UI components",
+    },
+    category: "web",
+    logo: "/images/skills/html5.svg",
+    brand: "#E44D26",
+    links: ["css", "php", "nextjs", "typescript"],
+  },
+  {
+    id: "css",
+    label: { fr: "CSS", en: "CSS" },
+    card: { fr: "CSS", en: "CSS" },
+    description: {
+      fr: "Mise en page, responsive et identité visuelle — du prototype au pixel final.",
+      en: "Layout, responsive design and visual identity — from prototype to final pixel.",
+    },
+    usedIn: {
+      fr: "Interfaces portfolio, sites et dashboards",
+      en: "Portfolio UIs, sites and dashboards",
+    },
+    category: "web",
+    logo: "/images/skills/css3.svg",
+    brand: "#1572B6",
+    links: ["html", "nextjs", "canva"],
+  },
+  {
+    id: "php",
+    label: { fr: "PHP", en: "PHP" },
+    card: { fr: "PHP", en: "PHP" },
+    description: {
+      fr: "Backends web et scripts serveur pour pages dynamiques et intégrations simples.",
+      en: "Web backends and server scripts for dynamic pages and simple integrations.",
+    },
+    usedIn: {
+      fr: "Pages dynamiques et APIs légères",
+      en: "Dynamic pages and lightweight APIs",
+    },
+    category: "code",
+    logo: "/images/skills/php.svg",
+    brand: "#777BB4",
+    links: ["html", "css", "sql"],
   },
   {
     id: "node",
@@ -301,42 +371,14 @@ export const competencies: Competency[] = [
       fr: "APIs REST, intégrations Zoom/Jitsi et backends pour produits live.",
       en: "REST APIs, Zoom/Jitsi integrations and backends for live products.",
     },
+    usedIn: {
+      fr: "Backends, webhooks et services temps réel",
+      en: "Backends, webhooks and real-time services",
+    },
     category: "code",
     logo: "/images/skills/nodedotjs.svg",
     brand: "#339933",
-    x: 20,
-    y: 64,
-    links: ["typescript", "automation", "nextjs", "sql"],
-  },
-  {
-    id: "ml",
-    label: { fr: "Machine Learning", en: "Machine Learning" },
-    card: { fr: "ML", en: "ML" },
-    description: {
-      fr: "Modèles prédictifs et détection d’anomalies — MedicarePro fraude & imagerie.",
-      en: "Predictive models and anomaly detection — MedicarePro fraud & imaging.",
-    },
-    category: "ai",
-    logo: "/images/skills/tensorflow.svg",
-    brand: "#FF6F00",
-    x: 48,
-    y: 46,
-    links: ["python", "health-ai"],
-  },
-  {
-    id: "crm",
-    label: { fr: "CRM & produit", en: "CRM & product" },
-    card: { fr: "CRM", en: "CRM" },
-    description: {
-      fr: "Conception et livraison de CRM métier — VetoCRM, Salis, MedicarePro + GTM Maroc.",
-      en: "Design and shipping of business CRMs — VetoCRM, Salis, MedicarePro + Morocco GTM.",
-    },
-    category: "product",
-    logo: "/images/skills/crm.svg",
-    brand: "#F0ABFC",
-    x: 78,
-    y: 58,
-    links: ["nextjs", "health-ai", "automation", "sql", "canva"],
+    links: ["typescript", "nextjs", "automation", "sql"],
   },
   {
     id: "automation",
@@ -346,12 +388,14 @@ export const competencies: Competency[] = [
       fr: "Workflows n8n et automatisation ops (LinkedIn, webhooks) pour scaler sans friction.",
       en: "n8n workflows and ops automation (LinkedIn, webhooks) to scale without friction.",
     },
+    usedIn: {
+      fr: "Automation LinkedIn, pipelines et intégrations",
+      en: "LinkedIn automation, pipelines and integrations",
+    },
     category: "product",
     logo: "/images/skills/n8n.svg",
     brand: "#EA4B71",
-    x: 36,
-    y: 84,
-    links: ["node", "crm"],
+    links: ["node", "python"],
   },
   {
     id: "canva",
@@ -361,12 +405,14 @@ export const competencies: Competency[] = [
       fr: "Visuels produit, supports GTM et contenus sponsors / portfolio — rapide et propre.",
       en: "Product visuals, GTM assets and sponsor/portfolio content — fast and clean.",
     },
+    usedIn: {
+      fr: "Présentations, branding et contenus réseaux",
+      en: "Decks, branding and social content",
+    },
     category: "product",
     logo: "/images/skills/canva.svg",
     brand: "#00C4CC",
-    x: 62,
-    y: 82,
-    links: ["crm", "nextjs"],
+    links: ["nextjs", "css"],
   },
 ];
 

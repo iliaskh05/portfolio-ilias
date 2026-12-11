@@ -1,11 +1,12 @@
 "use client";
 
 import { useLocale } from "next-intl";
-import { bio, competencies, site } from "@/content/data";
+import { bio, site } from "@/content/data";
 import { Reveal, RevealGroup, RevealItem } from "@/components/system/Reveal";
 import { ContactForm } from "@/components/sections/ContactForm";
 import { CvButton } from "@/components/system/CvButton";
 import { scrollToHash } from "@/components/system/SmoothScroll";
+import { useMode } from "@/components/system/ModeProvider";
 
 const quickLinks = {
   fr: [
@@ -26,9 +27,9 @@ const quickLinks = {
 
 export function Contact() {
   const locale = useLocale() as "fr" | "en";
+  const { mode } = useMode();
   const year = new Date().getFullYear();
   const links = quickLinks[locale];
-  const skillLabels = competencies.slice(0, 6).map((c) => c.card[locale]);
 
   const social = [
     { label: "LinkedIn", href: site.linkedin },
@@ -78,7 +79,18 @@ export function Contact() {
             >
               {site.email} ↗
             </a>
-            <CvButton locale={locale} />
+            {mode === "athlete" ? (
+              <a
+                href={site.sponsoringDossier}
+                download
+                className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-5 py-3 text-sm font-semibold text-ink transition hover:border-accent/40 hover:text-accent"
+              >
+                {locale === "fr" ? "Télécharger le dossier sponsoring" : "Download sponsoring deck"}
+                <span aria-hidden>↓</span>
+              </a>
+            ) : (
+              <CvButton locale={locale} />
+            )}
 
             <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
               {social.map((item) => (
@@ -97,14 +109,14 @@ export function Contact() {
         </Reveal>
 
         <div className="mt-20 border-t border-[var(--line)] pt-12 md:mt-24 md:pt-14">
-          <RevealGroup className="grid gap-10 md:grid-cols-[1.3fr_0.85fr_0.95fr] md:gap-8">
+          <RevealGroup className="grid gap-10 md:grid-cols-[1.4fr_0.9fr] md:gap-10">
             <RevealItem>
               <p className="text-xl font-bold tracking-tight">
                 <span className="text-ink">{site.firstName} </span>
                 <span className="text-accent">{site.lastName}</span>
               </p>
               <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted">{bio[locale]}</p>
-              <div className="mt-5 flex items-center gap-3">
+              <div className="mt-5 flex flex-wrap items-center gap-3">
                 <a
                   href={site.linkedin}
                   target="_blank"
@@ -137,6 +149,17 @@ export function Contact() {
                     <path d="m4.5 7.5 7.5 6 7.5-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </a>
+                {mode === "athlete" ? (
+                  <a
+                    href={site.sponsoringDossier}
+                    download
+                    className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] px-4 py-2 text-xs font-semibold text-ink transition hover:border-accent/40 hover:text-accent"
+                  >
+                    {locale === "fr" ? "Dossier sponsoring" : "Sponsoring deck"} ↓
+                  </a>
+                ) : (
+                  <CvButton locale={locale} />
+                )}
               </div>
             </RevealItem>
 
@@ -157,19 +180,6 @@ export function Contact() {
                     >
                       {link.label}
                     </a>
-                  </li>
-                ))}
-              </ul>
-            </RevealItem>
-
-            <RevealItem>
-              <p className="text-sm font-semibold text-ink">
-                {locale === "fr" ? "Compétences" : "Skills"}
-              </p>
-              <ul className="mt-4 space-y-2.5">
-                {skillLabels.map((label) => (
-                  <li key={label} className="text-sm text-muted">
-                    {label}
                   </li>
                 ))}
               </ul>

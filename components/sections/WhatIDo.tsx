@@ -2,10 +2,13 @@
 
 import { useLocale } from "next-intl";
 import { services } from "@/content/data";
+import { useMode } from "@/components/system/ModeProvider";
 import { Reveal, RevealGroup, RevealItem } from "@/components/system/Reveal";
 
 export function WhatIDo() {
   const locale = useLocale() as "fr" | "en";
+  const { mode } = useMode();
+  const visible = services.filter((service) => mode === "athlete" || service.id !== "partner");
 
   return (
     <section
@@ -35,8 +38,10 @@ export function WhatIDo() {
           </h2>
         </Reveal>
 
-        <RevealGroup className="grid gap-6 md:grid-cols-3 md:gap-6">
-          {services.map((service) => (
+        <RevealGroup
+          className={`grid gap-6 md:gap-6 ${visible.length > 2 ? "md:grid-cols-3" : "md:grid-cols-2"}`}
+        >
+          {visible.map((service) => (
             <RevealItem key={service.id}>
               <div className="group relative h-full overflow-hidden rounded-[1.5rem] border border-[var(--line)] bg-[var(--surface)] p-6 transition-all duration-500 hover:border-accent/35 hover:shadow-[0_20px_50px_rgba(0,0,0,0.12)] md:p-8">
                 <span
