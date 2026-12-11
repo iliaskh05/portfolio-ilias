@@ -18,8 +18,8 @@ async function loadPublicFile(publicPath: string) {
 
 async function toDataUri(publicPath: string) {
   const file = await loadPublicFile(publicPath);
-  const ext = publicPath.split(".").pop()?.toLowerCase();
-  const mime = ext === "png" ? "image/png" : "image/jpeg";
+  const isPng = file[0] === 0x89 && file[1] === 0x50 && file[2] === 0x4e && file[3] === 0x47;
+  const mime = isPng ? "image/png" : "image/jpeg";
   return `data:${mime};base64,${file.toString("base64")}`;
 }
 
