@@ -18,25 +18,39 @@ const topicLabels: Record<(typeof contactTopics)[number], { fr: string; en: stri
 const fieldClass =
   "w-full rounded-2xl border border-[var(--line)] bg-[var(--surface-strong)] px-4 py-3 text-sm text-ink outline-none transition placeholder:text-muted focus:border-accent/60 focus:shadow-[0_0_0_4px_var(--accent-glow)]";
 
+async function fetchWithTimeout(input: RequestInfo, init: RequestInit, ms = 12000) {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), ms);
+  try {
+    return await fetch(input, { ...init, signal: controller.signal });
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
 async function sendViaFormSubmit(data: ContactInput, locale: "fr" | "en") {
-  const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(site.email)}`, {
-    method: "POST",
-    headers: {
-      Accept: "application/json",
-      "Content-Type": "application/json",
+  const res = await fetchWithTimeout(
+    `https://formsubmit.co/ajax/${encodeURIComponent(site.email)}`,
+    {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        name: data.name,
+        email: data.email,
+        topic: topicLabels[data.topic][locale],
+        message: data.message,
+        _subject: `Portfolio [${topicLabels[data.topic][locale]}] — ${data.name}`,
+        _replyto: data.email,
+        _template: "table",
+        _captcha: "false",
+        _honey: "",
+      }),
     },
-    body: JSON.stringify({
-      name: data.name,
-      email: data.email,
-      topic: topicLabels[data.topic][locale],
-      message: data.message,
-      _subject: `Portfolio [${topicLabels[data.topic][locale]}] — ${data.name}`,
-      _replyto: data.email,
-      _template: "table",
-      _captcha: "false",
-      _honey: "",
-    }),
-  });
+    15000
+  );
 
   const json = (await res.json().catch(() => ({}))) as {
     success?: string | boolean;
@@ -54,6 +68,22 @@ async function sendViaFormSubmit(data: ContactInput, locale: "fr" | "en") {
   };
 }
 
+async function sendViaFormspree(data: ContactInput, formId: string) {
+  const res = await fetchWithTimeout(
+    `/api/contact`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    },
+    12000
+  );
+  const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+  if (!res.ok || !json.ok) throw new Error(json.error || "formspree_failed");
+  // silence unused formId warning by referencing it
+  void formId;
+}
+
 export function ContactForm({ locale }: { locale: "fr" | "en" }) {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "activate" | "error">("idle");
   const {
@@ -68,30 +98,19 @@ export function ContactForm({ locale }: { locale: "fr" | "en" }) {
     defaultValues: { topic: "recruiting" },
   });
   const topic = watch("topic");
+  const formspreeId = process.env.NEXT_PUBLIC_FORMSPREE_ID;
 
   const onSubmit = async (data: ContactInput) => {
     setStatus("sending");
     try {
-      // Prefer Formspree via API when configured; otherwise FormSubmit from the browser
-      // (FormSubmit blocks many Vercel serverless IPs with 403).
-      const apiRes = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-      const apiJson = (await apiRes.json()) as {
-        ok?: boolean;
-        useClientProvider?: boolean;
-        error?: string;
-      };
-
       let needsActivation = false;
 
-      if (apiJson.useClientProvider) {
+      if (formspreeId) {
+        await sendViaFormspree(data, formspreeId);
+      } else {
+        // FormSubmit from the browser — FormSubmit blocks many Vercel serverless IPs.
         const result = await sendViaFormSubmit(data, locale);
         needsActivation = result.needsActivation;
-      } else if (!apiRes.ok || !apiJson.ok) {
-        throw new Error(apiJson.error || "send_failed");
       }
 
       track("contact_submit", { topic: data.topic });
@@ -182,8 +201,8 @@ export function ContactForm({ locale }: { locale: "fr" | "en" }) {
               ? t("Message envoyé. Je vous réponds sous 48 h.", "Message sent. I'll reply within 48h.")
               : status === "activate"
                 ? t(
-                    `Premier envoi : ouvrez le mail reçu sur ${site.email}, cliquez le lien d'activation FormSubmit (une fois), puis renvoyez le formulaire.`,
-                    `First send: open the email at ${site.email}, click the FormSubmit activation link once, then submit again.`
+                    `Premier envoi : regardez ${site.email} (et les spams), cliquez le lien « Activate Form » de FormSubmit, puis renvoyez le message.`,
+                    `First send: check ${site.email} (and spam), click FormSubmit's Activate Form link, then send again.`
                   )
                 : status === "error"
                   ? t(
