@@ -9,6 +9,7 @@ import { useMode } from "@/components/system/ModeProvider";
 import { Magnetic } from "@/components/system/Magnetic";
 import { CursorSpotlight } from "@/components/system/CursorSpotlight";
 import { CvButton } from "@/components/system/CvButton";
+import { scrollToHash } from "@/components/system/SmoothScroll";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
@@ -182,6 +183,12 @@ export function Hero() {
             <Magnetic>
               <a
                 href={content.primary.href}
+                onClick={(event) => {
+                  if (content.primary.href.startsWith("#")) {
+                    event.preventDefault();
+                    scrollToHash(content.primary.href);
+                  }
+                }}
                 className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-semibold text-white shadow-[0_10px_30px_var(--accent-glow)] transition-colors duration-500 hover:bg-accent-soft"
               >
                 {content.primary.label[locale]}
@@ -274,6 +281,10 @@ export function Hero() {
 
       <motion.a
         href="#stats"
+        onClick={(event) => {
+          event.preventDefault();
+          scrollToHash("#stats");
+        }}
         aria-label={locale === "fr" ? "Défiler" : "Scroll"}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}

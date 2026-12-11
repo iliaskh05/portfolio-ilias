@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import { site } from "@/content/data";
 import { ThemeToggle } from "@/components/system/ThemeToggle";
+import { scrollToHash } from "@/components/system/SmoothScroll";
 
 const navByLocale = {
   fr: [
@@ -47,10 +48,24 @@ function resolveLocale(param: unknown): "fr" | "en" {
 
 export function Header() {
   const params = useParams();
+  const pathname = usePathname();
   const locale = resolveLocale(params?.locale);
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const links = navByLocale[locale].map((link) => ({ ...link, href: `/${locale}${link.href}` }));
+  const homePath = `/${locale}`;
+
+  const onNavClick = (event: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    const hashIndex = href.indexOf("#");
+    if (hashIndex === -1) return;
+    const hash = href.slice(hashIndex);
+    // Stay on the home page: scroll with Lenis instead of a hard jump that desyncs GSAP.
+    if (pathname === homePath || pathname === `${homePath}/`) {
+      event.preventDefault();
+      setOpen(false);
+      scrollToHash(hash);
+    }
+  };
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -89,6 +104,7 @@ export function Header() {
               <a
                 key={link.href}
                 href={link.href}
+                onClick={(event) => onNavClick(event, link.href)}
                 className="whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.14em] text-ink transition-opacity hover:opacity-55 lg:text-[12px]"
               >
                 {link.label}
@@ -181,7 +197,7 @@ export function Header() {
               <a
                 key={link.href}
                 href={link.href}
-                onClick={() => setOpen(false)}
+                onClick={(event) => onNavClick(event, link.href)}
                 className="border-b border-[var(--line)] py-4 text-2xl font-semibold tracking-tight text-ink"
               >
                 {link.label}

@@ -5,6 +5,7 @@ import { bio, competencies, site } from "@/content/data";
 import { Reveal, RevealGroup, RevealItem } from "@/components/system/Reveal";
 import { ContactForm } from "@/components/sections/ContactForm";
 import { CvButton } from "@/components/system/CvButton";
+import { scrollToHash } from "@/components/system/SmoothScroll";
 
 const quickLinks = {
   fr: [
@@ -146,7 +147,14 @@ export function Contact() {
               <ul className="mt-4 space-y-2.5">
                 {links.map((link) => (
                   <li key={link.href}>
-                    <a href={link.href} className="text-sm text-muted transition hover:text-accent">
+                    <a
+                      href={link.href}
+                      onClick={(event) => {
+                        event.preventDefault();
+                        scrollToHash(link.href);
+                      }}
+                      className="text-sm text-muted transition hover:text-accent"
+                    >
                       {link.label}
                     </a>
                   </li>

@@ -27,7 +27,7 @@ function ProjectCard({
 }) {
   const coverSrc = project.cover ?? project.logo;
   const coverInner = (
-    <div className={`relative w-full ${mobile ? "aspect-[16/10]" : "h-[clamp(130px,26vh,280px)]"}`}>
+    <div className={`relative w-full ${mobile ? "aspect-[16/10]" : "h-[clamp(120px,24vh,260px)]"}`}>
       <Image
         src={coverSrc}
         alt={`${project.title} preview`}
@@ -71,18 +71,18 @@ function ProjectCard({
   );
 
   const coverClassName =
-    "relative mb-4 block overflow-hidden rounded-2xl border border-[var(--line)] bg-[#0a0a0a] outline-none transition-[border-color] duration-500 focus-visible:ring-2 focus-visible:ring-accent group-hover:border-accent/40 md:mb-5";
+    "relative mb-3 block overflow-hidden rounded-2xl border border-[var(--line)] bg-[#0a0a0a] outline-none transition-[border-color] duration-500 focus-visible:ring-2 focus-visible:ring-accent group-hover:border-accent/40 md:mb-4";
 
   return (
     <article
       className={
         mobile
           ? "group relative flex w-full flex-col border-b border-[var(--line)] py-8 last:border-b-0"
-          : "group relative flex h-[min(78vh,720px)] w-[min(88vw,540px)] shrink-0 flex-col border-r border-[var(--line)] px-8 py-6 md:w-[560px] md:px-10"
+          : "group relative flex h-[min(82vh,760px)] w-[min(88vw,540px)] shrink-0 flex-col justify-center overflow-hidden border-r border-[var(--line)] px-8 py-5 md:w-[560px] md:px-10"
       }
     >
-      <div className="mb-4 flex items-start justify-between gap-4">
-        <p className="text-4xl font-bold tracking-tight text-ink md:text-6xl md:[@media(max-height:760px)]:text-4xl">
+      <div className="mb-3 flex items-start justify-between gap-4">
+        <p className="text-4xl font-bold tracking-tight text-ink md:text-5xl lg:text-6xl">
           {String(index + 1).padStart(2, "0")}
         </p>
         <div className="flex flex-col items-end gap-2">
@@ -121,24 +121,24 @@ function ProjectCard({
       <div className="flex min-h-0 flex-1 flex-col">
         <h3 className="text-xl font-semibold tracking-tight text-ink md:text-3xl">{project.title}</h3>
         <p className="mt-1.5 text-sm text-accent-soft">{project.tagline[locale]}</p>
-        <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted md:line-clamp-2">
+        <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">
           {project.objective[locale]}
         </p>
 
         <p className="mt-3 flex items-start gap-2 text-sm font-semibold text-ink">
           <span aria-hidden className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent shadow-[0_0_10px_var(--accent-glow)]" />
-          {project.impact[locale]}
+          <span className="line-clamp-2">{project.impact[locale]}</span>
         </p>
 
-        <div className={mobile ? undefined : "[@media(max-height:760px)]:hidden"}>
-          <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/80">
+        <div className="mt-3 hidden lg:block">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/80">
             {locale === "fr" ? "Rôle" : "Role"}
           </p>
-          <p className="mt-1 text-sm text-muted-2">{project.role[locale]}</p>
+          <p className="mt-1 line-clamp-1 text-sm text-muted-2">{project.role[locale]}</p>
         </div>
 
         <div className="mt-3 flex flex-wrap gap-2">
-          {project.tools.map((tool) => (
+          {project.tools.slice(0, mobile ? undefined : 5).map((tool) => (
             <span
               key={tool}
               className="rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1 text-[11px] text-muted-2"
@@ -148,13 +148,15 @@ function ProjectCard({
           ))}
         </div>
 
-        <div className="relative z-10 mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 md:mt-auto md:pt-4">
+        <div className="relative z-10 mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 md:mt-auto md:pt-3">
           <Link
             href={`/${locale}/projets/${project.id}`}
             className="group/case inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:bg-accent-soft"
           >
             {locale === "fr" ? "Étude de cas" : "Case study"}
-            <span aria-hidden className="transition-transform group-hover/case:translate-x-0.5">→</span>
+            <span aria-hidden className="transition-transform group-hover/case:translate-x-0.5">
+              →
+            </span>
           </Link>
           {project.url ? (
             <a
@@ -184,46 +186,86 @@ export function Work() {
     if (!section || !track) return;
 
     const mq = window.matchMedia("(min-width: 768px)");
-    let tween: ReturnType<ReturnType<typeof getGsap>["gsap"]["to"]> | null = null;
+    const { gsap, ScrollTrigger } = getGsap();
+    const ctx = gsap.context(() => {}, section);
+    let tween: ReturnType<typeof gsap.to> | null = null;
+
+    const getDistance = () => Math.max(0, track.scrollWidth - window.innerWidth);
 
     const setup = () => {
       tween?.scrollTrigger?.kill();
       tween?.kill();
       tween = null;
-      track.style.transform = "";
+      gsap.set(track, { clearProps: "transform" });
 
-      if (!mq.matches) return;
+      if (!mq.matches) {
+        ScrollTrigger.refresh();
+        return;
+      }
 
-      const { gsap, ScrollTrigger } = getGsap();
-      const getScroll = () => Math.max(0, track.scrollWidth - window.innerWidth + 80);
+      // Wait a frame so layout (images / fonts) settles before measuring.
+      const distance = getDistance();
+      if (distance < 40) return;
 
       tween = gsap.to(track, {
-        x: () => -getScroll(),
+        x: () => -getDistance(),
         ease: "none",
         scrollTrigger: {
           trigger: section,
           start: "top top",
-          end: () => `+=${getScroll() * 1.05}`,
-          scrub: 0.65,
+          end: () => `+=${getDistance()}`,
+          scrub: 0.45,
           pin: true,
+          pinSpacing: true,
+          // Transform pinning plays better with Lenis than position:fixed.
+          pinType: "transform",
           anticipatePin: 1,
           invalidateOnRefresh: true,
+          fastScrollEnd: true,
         },
       });
 
       ScrollTrigger.refresh();
     };
 
-    setup();
     const onChange = () => setup();
+    const onLoad = () => {
+      setup();
+      ScrollTrigger.refresh();
+    };
+
+    // Images inside the track change scrollWidth after decode.
+    const images = Array.from(track.querySelectorAll("img"));
+    let pending = images.filter((img) => !img.complete).length;
+    const onImg = () => {
+      pending -= 1;
+      if (pending <= 0) setup();
+    };
+    images.forEach((img) => {
+      if (!img.complete) {
+        img.addEventListener("load", onImg, { once: true });
+        img.addEventListener("error", onImg, { once: true });
+      }
+    });
+
+    setup();
     mq.addEventListener("change", onChange);
     window.addEventListener("resize", onChange);
+    window.addEventListener("load", onLoad);
+    const late = window.setTimeout(setup, 700);
 
     return () => {
+      window.clearTimeout(late);
       mq.removeEventListener("change", onChange);
       window.removeEventListener("resize", onChange);
+      window.removeEventListener("load", onLoad);
+      images.forEach((img) => {
+        img.removeEventListener("load", onImg);
+        img.removeEventListener("error", onImg);
+      });
       tween?.scrollTrigger?.kill();
       tween?.kill();
+      ctx.revert();
     };
   }, []);
 
@@ -284,14 +326,14 @@ export function Work() {
           </h2>
           <p className="mt-1.5 max-w-xs text-sm text-muted">
             {locale === "fr"
-              ? "Scroll horizontal — chaque projet en détail."
-              : "Scroll sideways — every project in detail."}
+              ? "Faites défiler pour parcourir chaque projet."
+              : "Scroll to move through each project."}
           </p>
         </div>
 
         <div
           ref={trackRef}
-          className="flex h-screen w-max items-center gap-0 pt-28 will-change-transform"
+          className="flex h-screen w-max items-center gap-0 pt-24 will-change-transform"
         >
           <div className="w-[8vw] shrink-0 md:w-[10vw]" aria-hidden />
           {projects.map((project, index) => (

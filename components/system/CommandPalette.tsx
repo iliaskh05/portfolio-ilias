@@ -10,6 +10,7 @@ import { OPEN_PALETTE_EVENT } from "@/components/layout/Header";
 import { OPEN_ASK_ILIAS_EVENT } from "@/components/system/AskIlias";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
+import { scrollToHash } from "@/components/system/SmoothScroll";
 
 type Action = {
   id: string;
@@ -42,8 +43,8 @@ export function CommandPalette() {
   const go = useCallback(
     (hash: string) => {
       const home = `/${locale}`;
-      if (pathname === home) {
-        document.querySelector(hash)?.scrollIntoView({ behavior: "smooth" });
+      if (pathname === home || pathname === `${home}/`) {
+        scrollToHash(hash);
       } else {
         window.location.href = `${home}${hash}`;
       }

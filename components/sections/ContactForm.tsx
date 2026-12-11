@@ -19,7 +19,7 @@ const fieldClass =
   "w-full rounded-2xl border border-[var(--line)] bg-[var(--surface-strong)] px-4 py-3 text-sm text-ink outline-none transition placeholder:text-muted focus:border-accent/60 focus:shadow-[0_0_0_4px_var(--accent-glow)]";
 
 export function ContactForm({ locale }: { locale: "fr" | "en" }) {
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "activate" | "error">("idle");
   const {
     register,
     handleSubmit,
@@ -41,18 +41,15 @@ export function ContactForm({ locale }: { locale: "fr" | "en" }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error);
+      const json = (await res.json()) as {
+        error?: string;
+        needsActivation?: boolean;
+      };
+      if (!res.ok) throw new Error(json.error || "send_failed");
 
-      if (json.fallback) {
-        const subject = `Portfolio — ${topicLabels[data.topic][locale]} — ${data.name}`;
-        window.location.href = `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(
-          `${data.message}\n\n${data.name} — ${data.email}`
-        )}`;
-      }
       track("contact_submit", { topic: data.topic });
-      setStatus("sent");
-      reset({ topic: data.topic });
+      setStatus(json.needsActivation ? "activate" : "sent");
+      reset({ topic: data.topic, name: "", email: "", message: "" });
     } catch {
       setStatus("error");
     }
@@ -73,7 +70,7 @@ export function ContactForm({ locale }: { locale: "fr" | "en" }) {
             type="button"
             role="radio"
             aria-checked={topic === value}
-            onClick={() => setValue("topic", value)}
+            onClick={() => setValue("topic", value, { shouldDirty: true, shouldValidate: true })}
             className={cn(
               "rounded-full border px-4 py-2 text-xs font-semibold transition",
               topic === value
@@ -129,13 +126,24 @@ export function ContactForm({ locale }: { locale: "fr" | "en" }) {
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className={cn("text-xs", status === "error" ? "text-red-400" : "text-muted")}
+            className={cn(
+              "max-w-[18rem] text-xs leading-relaxed",
+              status === "error" ? "text-red-400" : status === "activate" ? "text-amber-300" : "text-muted"
+            )}
           >
             {status === "sent"
-              ? t("Merci ! Je vous réponds sous 48 h.", "Thanks! I'll reply within 48h.")
-              : status === "error"
-                ? t("Oups, réessayez ou écrivez-moi directement.", "Oops, try again or email me directly.")
-                : t("Réponse sous 48 h.", "Reply within 48h.")}
+              ? t("Message envoyé. Je vous réponds sous 48 h.", "Message sent. I'll reply within 48h.")
+              : status === "activate"
+                ? t(
+                    `Ouvrez le mail de FormSubmit reçu sur ${site.email} et cliquez sur le lien d'activation (une seule fois). Ensuite les messages arriveront.`,
+                    `Open the FormSubmit email sent to ${site.email} and click the activation link once. Messages will then arrive.`
+                  )
+                : status === "error"
+                  ? t(
+                      `Envoi impossible. Écrivez-moi directement : ${site.email}`,
+                      `Could not send. Email me directly: ${site.email}`
+                    )
+                  : t("Réponse sous 48 h.", "Reply within 48h.")}
           </motion.p>
         </AnimatePresence>
         <button
