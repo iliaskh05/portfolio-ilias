@@ -18,7 +18,17 @@ const topicLabels: Record<(typeof contactTopics)[number], { fr: string; en: stri
 const fieldClass =
   "w-full rounded-2xl border border-[var(--line)] bg-[var(--surface-strong)] px-4 py-3 text-sm text-ink outline-none transition placeholder:text-muted focus:border-accent/60 focus:shadow-[0_0_0_4px_var(--accent-glow)]";
 
-async function fetchWithTimeout(input: RequestInfo, init: RequestInit, ms = 12000) {
+function buildMailto(data: ContactInput, locale: "fr" | "en") {
+  const subject = `Portfolio — ${topicLabels[data.topic][locale]} — ${data.name}`;
+  const body = `${data.message}\n\n—\n${data.name}\n${data.email}`;
+  return `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+function openMailto(data: ContactInput, locale: "fr" | "en") {
+  window.location.href = buildMailto(data, locale);
+}
+
+async function fetchWithTimeout(input: RequestInfo, init: RequestInit, ms = 8000) {
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), ms);
   try {
@@ -28,28 +38,23 @@ async function fetchWithTimeout(input: RequestInfo, init: RequestInit, ms = 1200
   }
 }
 
+/** FormSubmit via FormData (more reliable than JSON AJAX on some networks). */
 async function sendViaFormSubmit(data: ContactInput, locale: "fr" | "en") {
+  const form = new FormData();
+  form.append("name", data.name);
+  form.append("email", data.email);
+  form.append("topic", topicLabels[data.topic][locale]);
+  form.append("message", data.message);
+  form.append("_subject", `Portfolio [${topicLabels[data.topic][locale]}] — ${data.name}`);
+  form.append("_replyto", data.email);
+  form.append("_template", "table");
+  form.append("_captcha", "false");
+  form.append("_honey", "");
+
   const res = await fetchWithTimeout(
     `https://formsubmit.co/ajax/${encodeURIComponent(site.email)}`,
-    {
-      method: "POST",
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        name: data.name,
-        email: data.email,
-        topic: topicLabels[data.topic][locale],
-        message: data.message,
-        _subject: `Portfolio [${topicLabels[data.topic][locale]}] — ${data.name}`,
-        _replyto: data.email,
-        _template: "table",
-        _captcha: "false",
-        _honey: "",
-      }),
-    },
-    15000
+    { method: "POST", headers: { Accept: "application/json" }, body: form },
+    8000
   );
 
   const json = (await res.json().catch(() => ({}))) as {
@@ -63,29 +68,30 @@ async function sendViaFormSubmit(data: ContactInput, locale: "fr" | "en") {
   }
 
   const raw = `${json.success ?? ""} ${json.message ?? ""}`.toLowerCase();
-  return {
-    needsActivation: raw.includes("confirm") || raw.includes("activate") || raw.includes("activation"),
-  };
+  // FormSubmit returns success:"false" when the inbox still needs activation.
+  if (String(json.success) === "false" || raw.includes("activate") || raw.includes("confirm")) {
+    return { needsActivation: true as const };
+  }
+
+  return { needsActivation: false as const };
 }
 
-async function sendViaFormspree(data: ContactInput, formId: string) {
+async function sendViaFormspree(data: ContactInput) {
   const res = await fetchWithTimeout(
-    `/api/contact`,
+    "/api/contact",
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
     },
-    12000
+    8000
   );
   const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
   if (!res.ok || !json.ok) throw new Error(json.error || "formspree_failed");
-  // silence unused formId warning by referencing it
-  void formId;
 }
 
 export function ContactForm({ locale }: { locale: "fr" | "en" }) {
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "activate" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "activate" | "mailto" | "error">("idle");
   const {
     register,
     handleSubmit,
@@ -103,21 +109,31 @@ export function ContactForm({ locale }: { locale: "fr" | "en" }) {
   const onSubmit = async (data: ContactInput) => {
     setStatus("sending");
     try {
-      let needsActivation = false;
-
       if (formspreeId) {
-        await sendViaFormspree(data, formspreeId);
-      } else {
-        // FormSubmit from the browser — FormSubmit blocks many Vercel serverless IPs.
-        const result = await sendViaFormSubmit(data, locale);
-        needsActivation = result.needsActivation;
+        await sendViaFormspree(data);
+        track("contact_submit", { topic: data.topic, via: "formspree" });
+        setStatus("sent");
+        reset({ topic: data.topic, name: "", email: "", message: "" });
+        return;
       }
 
-      track("contact_submit", { topic: data.topic });
-      setStatus(needsActivation ? "activate" : "sent");
+      const result = await sendViaFormSubmit(data, locale);
+      track("contact_submit", { topic: data.topic, via: "formsubmit" });
+
+      if (result.needsActivation) {
+        // Still deliver this message via the visitor's mail app.
+        openMailto(data, locale);
+        setStatus("activate");
+      } else {
+        setStatus("sent");
+      }
       reset({ topic: data.topic, name: "", email: "", message: "" });
     } catch {
-      setStatus("error");
+      // Guaranteed delivery path when FormSubmit is blocked / slow / unactivated.
+      openMailto(data, locale);
+      track("contact_submit", { topic: data.topic, via: "mailto" });
+      setStatus("mailto");
+      reset({ topic: data.topic, name: "", email: "", message: "" });
     }
   };
 
@@ -194,22 +210,24 @@ export function ContactForm({ locale }: { locale: "fr" | "en" }) {
             exit={{ opacity: 0 }}
             className={cn(
               "max-w-[18rem] text-xs leading-relaxed",
-              status === "error" ? "text-red-400" : status === "activate" ? "text-amber-300" : "text-muted"
+              status === "error" ? "text-red-400" : status === "activate" || status === "mailto" ? "text-amber-300" : "text-muted"
             )}
           >
             {status === "sent"
               ? t("Message envoyé. Je vous réponds sous 48 h.", "Message sent. I'll reply within 48h.")
               : status === "activate"
                 ? t(
-                    `Premier envoi : regardez ${site.email} (et les spams), cliquez le lien « Activate Form » de FormSubmit, puis renvoyez le message.`,
-                    `First send: check ${site.email} (and spam), click FormSubmit's Activate Form link, then send again.`
+                    `Votre messagerie s'ouvre pour envoyer le message. Sur ${site.email}, cliquez aussi le lien FormSubmit « Activate Form » (une fois) pour les prochains envois automatiques.`,
+                    `Your mail app is opening to send the message. On ${site.email}, also click FormSubmit's Activate Form link once for future automatic sends.`
                   )
-                : status === "error"
+                : status === "mailto"
                   ? t(
-                      `Envoi impossible. Écrivez-moi : ${site.email}`,
-                      `Could not send. Email me: ${site.email}`
+                      "Votre messagerie s'ouvre avec le message prêt — cliquez Envoyer pour me le transmettre.",
+                      "Your mail app is opening with the message ready — click Send to deliver it."
                     )
-                  : t("Réponse sous 48 h.", "Reply within 48h.")}
+                  : status === "error"
+                    ? t(`Écrivez-moi : ${site.email}`, `Email me: ${site.email}`)
+                    : t("Réponse sous 48 h.", "Reply within 48h.")}
           </motion.p>
         </AnimatePresence>
         <button
