@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { site } from "@/content/data";
 import "./globals.css";
 
 const sans = Inter({
@@ -9,9 +10,11 @@ const sans = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
   title: "Ilias Kharbouch — Portfolio",
   description:
     "Portfolio d'Ilias Kharbouch — Génie Digital & IA appliquée à la santé, Full-Stack, Software Engineering.",
+  robots: { index: true, follow: true },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

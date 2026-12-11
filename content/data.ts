@@ -38,6 +38,7 @@ export type SkillGroup = {
 };
 
 export const site = {
+  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://portfolio-ilias-jet.vercel.app").replace(/\/$/, ""),
   name: "Ilias Kharbouch",
   monogram: "IK",
   firstName: "ILIAS",
