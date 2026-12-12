@@ -17,7 +17,7 @@ export function buildKnowledge() {
 PROFIL
 Nom : ${site.name}. Localisation : ${site.location.fr}. E-mail : ${site.email}. LinkedIn : ${site.linkedin}. GitHub : ${site.github}.
 ${bio.fr}
-Recherche : stages ingénieur (Full-Stack, IA santé, produit) et partenariats / sponsors pour son projet voile ILCA 7.
+Positionnement : profil orienté IA et transformation digitale (produits web, data/Python, automation, systèmes métier). Ouvert aux missions produit / IA / digital, et aux partenariats / sponsors pour son projet voile ILCA 7.
 
 PROJETS
 ${projectLines}

@@ -12,8 +12,8 @@ import { cn } from "@/lib/utils";
 export const OPEN_ASK_ILIAS_EVENT = "ik:open-ask-ilias";
 
 const suggestions = {
-  fr: ["Quels projets en IA santé ?", "Est-il disponible pour un stage ?", "Quel est son palmarès en voile ?"],
-  en: ["Which health AI projects?", "Is he available for an internship?", "What are his sailing results?"],
+  fr: ["Quels projets IA & digital ?", "Disponible pour une mission ?", "Quel est son palmarès en voile ?"],
+  en: ["Which AI & digital projects?", "Available for a mission?", "What are his sailing results?"],
 } as const;
 
 export function AskIlias() {

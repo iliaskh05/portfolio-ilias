@@ -66,8 +66,8 @@ export function Contact() {
           </h2>
           <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-muted md:text-base">
             {locale === "fr"
-              ? "Un stage, un projet produit ou IA, un partenariat sportif : écrivez-moi, je réponds sous 48 h."
-              : "An internship, a product or AI project, a sailing partnership: write to me, I reply within 48h."}
+              ? "Une mission IA, un projet de transformation digitale ou un partenariat sportif : écrivez-moi, je réponds sous 48 h."
+              : "An AI mission, a digital transformation project or a sailing partnership: write to me, I reply within 48h."}
           </p>
 
           <ContactForm locale={locale} />

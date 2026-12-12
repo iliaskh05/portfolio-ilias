@@ -293,8 +293,8 @@ export function Work() {
         </h2>
         <p className="mt-2 max-w-sm text-sm text-muted">
           {locale === "fr"
-            ? "Projets livrés et en cours — du CRM à l'IA santé."
-            : "Shipped and ongoing work — from CRM to health AI."}
+            ? "Projets livrés et en cours — IA, digital et produits métier."
+            : "Shipped and ongoing work — AI, digital and business products."}
         </p>
         <div className="mt-4">
           {projects.map((project, index) => (

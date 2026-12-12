@@ -62,8 +62,8 @@ export const site = {
   github: "https://github.com/iliaskh05",
   linkedin: "https://www.linkedin.com/in/ilias-kharbouch-8a3a4629a/",
   role: {
-    fr: "Génie Digital & IA en santé · Full-Stack · Produits web",
-    en: "Digital Engineering & Health AI · Full-Stack · Web products",
+    fr: "IA & transformation digitale · Full-Stack · Produits",
+    en: "AI & digital transformation · Full-Stack · Products",
   } satisfies LocalizedString,
   /** Set to "/cv-ilias-kharbouch.pdf" once the file is in /public — until then the CV button requests it by email. */
   cv: null as string | null,
@@ -92,19 +92,19 @@ export const heroModes: Record<
 > = {
   engineer: {
     toggle: { fr: "Ingénieur", en: "Engineer" },
-    badge: { fr: "Ouvert aux stages ingénieur & missions", en: "Open to engineering internships & projects" },
+    badge: { fr: "Ouvert aux missions IA & transformation digitale", en: "Open to AI & digital transformation missions" },
     headline: {
-      fr: "Je construis des produits web et de l'IA santé qui tournent en production.",
-      en: "I build web products and health AI that run in production.",
+      fr: "J’aide les organisations à passer à l’échelle grâce à l’IA et au digital.",
+      en: "I help organizations scale through AI and digital transformation.",
     },
     pitch: {
-      fr: "Étudiant ingénieur Génie Digital & IA en Santé (Suptech Santé). Web, data/Python, SQL/Oracle et automation — du besoin à la mise en ligne.",
-      en: "Digital Engineering & Health AI student (Suptech Santé). Web, data/Python, SQL/Oracle and automation — from need to launch.",
+      fr: "Profil orienté IA et transformation digitale : produits web, data/Python, automatisation et systèmes métier — du diagnostic du besoin jusqu’à la mise en production.",
+      en: "AI and digital transformation profile: web products, data/Python, automation and business systems — from need diagnosis through to production.",
     },
     tags: [
-      { fr: "</> Full-Stack", en: "</> Full-Stack" },
-      { fr: "Python · Data", en: "Python · Data" },
-      { fr: "5 produits", en: "5 products" },
+      { fr: "IA appliquée", en: "Applied AI" },
+      { fr: "Transformation digitale", en: "Digital transformation" },
+      { fr: "Full-Stack", en: "Full-Stack" },
     ],
     primary: { label: { fr: "Voir les projets", en: "View projects" }, href: "#work" },
     secondary: { label: { fr: "Me contacter", en: "Contact me" }, href: "#contact" },
@@ -424,8 +424,8 @@ export const skillKeys = competencies.map((c) => ({
 }));
 
 export const bio: LocalizedString = {
-  fr: "Étudiant ingénieur en Génie Digital & IA en Santé (Suptech Santé). Je construis des produits web et des CRM, j'automatise les opérations, et j'intègre de l'IA là où elle crée un vrai levier — santé, commercial, apprentissage.",
-  en: "Engineering student in Digital Engineering & Health AI (Suptech Santé). I build web products and CRMs, automate operations, and integrate AI where it creates real leverage — health, sales, learning.",
+  fr: "Profil orienté IA et transformation digitale. Je conçois des produits web, j’automatise les opérations et j’intègre l’IA là où elle crée un vrai levier métier — pour accélérer les processus, fiabiliser les décisions et digitaliser les parcours.",
+  en: "AI and digital transformation profile. I design web products, automate operations and integrate AI where it creates real business leverage — to accelerate processes, strengthen decisions and digitize journeys.",
 };
 
 /** Projets — ordre : en cours / récents d'abord */

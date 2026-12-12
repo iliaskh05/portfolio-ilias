@@ -24,14 +24,14 @@ type Props = {
 
 const seo = {
   fr: {
-    title: "Ilias Kharbouch — Ingénieur Full-Stack & IA Santé | Portfolio",
+    title: "Ilias Kharbouch — IA & Transformation Digitale | Portfolio",
     description:
-      "Ilias Kharbouch, étudiant ingénieur en Génie Digital & IA en Santé (Suptech Santé). Full-Stack, CRM, machine learning et automation — et athlète ILCA 7, champion du Maroc.",
+      "Ilias Kharbouch — profil IA et transformation digitale. Produits web, data/Python, automation et systèmes métier — et athlète ILCA 7, champion du Maroc.",
   },
   en: {
-    title: "Ilias Kharbouch — Full-Stack & Health AI Engineer | Portfolio",
+    title: "Ilias Kharbouch — AI & Digital Transformation | Portfolio",
     description:
-      "Ilias Kharbouch, engineering student in Digital Engineering & Health AI (Suptech Santé). Full-Stack, CRMs, machine learning and automation — and ILCA 7 sailor, Morocco champion.",
+      "Ilias Kharbouch — AI and digital transformation profile. Web products, data/Python, automation and business systems — and ILCA 7 sailor, Morocco champion.",
   },
 } as const;
 
@@ -70,7 +70,7 @@ const personJsonLd = {
   url: site.url,
   image: `${site.url}${site.avatarHero}`,
   email: `mailto:${site.email}`,
-  jobTitle: "Full-Stack & Health AI Engineer",
+  jobTitle: "AI & Digital Transformation",
   alumniOf: { "@type": "CollegeOrUniversity", name: "Suptech Santé" },
   address: { "@type": "PostalAddress", addressLocality: "Mohammedia", addressCountry: "MA" },
   sameAs: [site.linkedin, site.github],

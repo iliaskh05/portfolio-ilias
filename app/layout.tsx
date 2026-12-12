@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: "Ilias Kharbouch — Portfolio",
   description:
-    "Portfolio d'Ilias Kharbouch — Génie Digital & IA appliquée à la santé, Full-Stack, Software Engineering.",
+    "Portfolio d'Ilias Kharbouch — profil IA et transformation digitale, Full-Stack et produits numériques.",
   robots: { index: true, follow: true },
 };
 
