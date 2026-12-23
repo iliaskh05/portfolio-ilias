@@ -16,7 +16,7 @@ export function Sailing() {
     <section
       id="sailing"
       data-section="sailing"
-      className="relative flex min-h-[85vh] snap-start items-center overflow-hidden px-5 py-24 md:px-12 md:py-28 lg:px-20"
+      className="relative flex items-center overflow-hidden px-4 py-16 sm:px-5 md:min-h-[85vh] md:snap-start md:px-12 md:py-28 lg:px-20"
     >
       <div
         aria-hidden

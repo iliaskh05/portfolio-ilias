@@ -14,7 +14,7 @@ export function WhatIDo() {
     <section
       id="services"
       data-section="what-i-do"
-      className="relative flex min-h-[80vh] snap-start items-center overflow-hidden px-6 py-28 md:px-16 md:pl-24 lg:px-24"
+      className="relative flex items-center overflow-hidden px-4 py-16 sm:px-6 md:min-h-[80vh] md:snap-start md:px-16 md:py-28 md:pl-24 lg:px-24"
     >
       <div
         aria-hidden

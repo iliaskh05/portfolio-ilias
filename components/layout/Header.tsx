@@ -84,10 +84,10 @@ export function Header() {
   return (
     <header className="fixed inset-x-0 top-0 z-50">
       <div
-        className={`flex h-14 items-center justify-between gap-4 px-5 transition-[background,border-color,backdrop-filter] duration-300 md:h-[72px] md:px-10 lg:px-12 ${
+        className={`flex h-14 items-center justify-between gap-4 px-4 transition-[background,border-color,backdrop-filter] duration-300 sm:px-5 md:h-[72px] md:px-10 lg:px-12 ${
           scrolled
-            ? "border-b border-[var(--line)] bg-[var(--bg)]/80 backdrop-blur-xl"
-            : "border-b border-transparent bg-transparent"
+            ? "border-b border-[var(--line)] bg-[var(--bg)]/85 backdrop-blur-xl"
+            : "border-b border-transparent bg-[var(--bg)]/60 backdrop-blur-md md:bg-transparent md:backdrop-blur-none"
         }`}
       >
         <a

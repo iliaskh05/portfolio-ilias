@@ -14,9 +14,9 @@ import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
 const tagPositions = [
-  "left-[-6%] top-[8%] md:left-[-10%] md:top-[10%]",
-  "right-[-8%] top-[18%] md:right-[-12%] md:top-[16%]",
-  "left-[-4%] bottom-[10%] md:left-[-8%] md:bottom-[12%]",
+  "left-2 top-3 sm:left-[-6%] sm:top-[8%] md:left-[-10%] md:top-[10%]",
+  "right-2 top-14 sm:right-[-8%] sm:top-[18%] md:right-[-12%] md:top-[16%]",
+  "left-2 bottom-3 sm:left-[-4%] sm:bottom-[10%] md:left-[-8%] md:bottom-[12%]",
 ];
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -107,7 +107,7 @@ export function Hero() {
       id="top"
       ref={sectionRef}
       data-section="hero"
-      className="grain relative flex min-h-[100svh] snap-start items-center overflow-x-clip px-5 pb-16 pt-24 md:min-h-screen md:px-12 md:pb-10 md:pt-24 lg:px-20"
+      className="grain relative flex min-h-[100svh] items-center overflow-x-clip px-4 pb-12 pt-20 sm:px-5 md:min-h-screen md:snap-start md:px-12 md:pb-10 md:pt-24 lg:px-20"
     >
       <CursorSpotlight />
       <div
@@ -126,16 +126,16 @@ export function Hero() {
         className="pointer-events-none absolute -left-24 top-10 h-[420px] w-[420px] rounded-full bg-[var(--accent-glow)] blur-[130px] transition-colors duration-700"
       />
 
-      <div className="relative z-10 mx-auto grid w-full max-w-content items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
-        <div className="order-2 lg:order-1">
+      <div className="relative z-10 mx-auto grid w-full max-w-content items-center gap-8 sm:gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
+        <div className="order-1">
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.1, ease }}
-            className="mb-6 flex flex-wrap items-center gap-3"
+            className="mb-5 flex flex-wrap items-center gap-2.5 sm:mb-6 sm:gap-3"
           >
             <ModeSwitch locale={locale} />
-            <span className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-accent-soft backdrop-blur">
+            <span className="inline-flex max-w-full items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-accent-soft backdrop-blur sm:tracking-[0.16em]">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
@@ -154,7 +154,7 @@ export function Hero() {
             </span>
           </motion.div>
 
-          <h1 className="text-[clamp(2.5rem,6.5vw,4.6rem)] font-extrabold leading-[0.94] tracking-[-0.04em]">
+          <h1 className="text-[clamp(2.2rem,9.5vw,4.6rem)] font-extrabold leading-[0.94] tracking-[-0.04em]">
             <AnimatedWord text={site.firstName} className="text-ink" delay={0.15} />
             <AnimatedWord text={site.lastName} className="text-accent transition-colors duration-700" delay={0.35} />
           </h1>
@@ -230,9 +230,9 @@ export function Hero() {
           initial={{ opacity: 0, scale: 0.96, y: 18 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 1, delay: 0.08, ease }}
-          className="order-1 mx-auto w-full max-w-[420px] lg:order-2 lg:max-w-none"
+          className="order-2 mx-auto w-full max-w-[330px] sm:max-w-[380px] lg:max-w-none"
         >
-          <div className="relative mx-auto aspect-[4/5] w-full max-w-[380px] lg:max-w-[440px]">
+          <div className="relative mx-auto aspect-[4/4] w-full sm:aspect-[4/5] sm:max-w-[380px] lg:max-w-[440px]">
             <div aria-hidden className="absolute inset-[8%] rounded-[2rem] bg-[var(--accent-glow)] blur-3xl transition-colors duration-700" />
 
             <div className="hero-frame relative z-[1] h-full w-full overflow-hidden rounded-[1.75rem] bg-[var(--surface-strong)] md:rounded-[2rem]">

@@ -279,7 +279,7 @@ export function Work() {
       />
 
       {/* Mobile vertical work */}
-      <div className="px-5 pb-16 pt-20 md:hidden">
+      <div className="px-4 pb-12 pt-16 sm:px-5 md:hidden">
         <h2 className="text-[clamp(2.2rem,9vw,3rem)] font-semibold tracking-tight text-ink">
           {locale === "fr" ? (
             <>

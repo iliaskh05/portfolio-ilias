@@ -80,7 +80,7 @@ export function TechStack() {
     <section
       id="stack"
       data-section="tech"
-      className="relative flex min-h-screen snap-start flex-col justify-center overflow-hidden px-5 py-24 md:px-12 md:py-28 lg:px-20"
+      className="relative flex flex-col justify-center overflow-hidden px-4 py-16 sm:px-5 md:min-h-screen md:snap-start md:px-12 md:py-28 lg:px-20"
     >
       <div
         aria-hidden
@@ -113,7 +113,7 @@ export function TechStack() {
 
       <div className="relative mx-auto grid w-full max-w-content items-center gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 xl:gap-14">
         {/* Orbit */}
-        <div className="relative mx-auto aspect-square w-full max-w-[520px]">
+        <div className="relative mx-auto aspect-square w-full max-w-[330px] sm:max-w-[440px] lg:max-w-[520px]">
           <div className="absolute inset-[8%] rounded-full border border-dashed border-[var(--line)] opacity-70" />
           <div className="absolute inset-[22%] rounded-full border border-dashed border-[var(--line)] opacity-45" />
 
@@ -154,8 +154,8 @@ export function TechStack() {
             })}
           </svg>
 
-          <div className="absolute left-1/2 top-1/2 z-10 flex h-24 w-24 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface-strong)] shadow-[0_16px_40px_rgba(0,0,0,0.28)] md:h-28 md:w-28">
-            <span className="font-display text-2xl font-extrabold tracking-[0.08em] text-ink md:text-3xl">
+          <div className="absolute left-1/2 top-1/2 z-10 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface-strong)] shadow-[0_16px_40px_rgba(0,0,0,0.28)] sm:h-24 sm:w-24 md:h-28 md:w-28">
+            <span className="font-display text-lg font-extrabold tracking-[0.08em] text-ink sm:text-2xl md:text-3xl">
               {site.monogram}
             </span>
           </div>
@@ -178,7 +178,7 @@ export function TechStack() {
               >
                 <span
                   className={cn(
-                    "relative flex h-14 w-14 items-center justify-center rounded-full border bg-[var(--surface-strong)] transition-[transform,box-shadow,border-color] duration-200 md:h-[4.25rem] md:w-[4.25rem]",
+                    "relative mx-auto flex h-10 w-10 items-center justify-center rounded-full border bg-[var(--surface-strong)] transition-[transform,box-shadow,border-color] duration-200 sm:h-14 sm:w-14 md:h-[4.25rem] md:w-[4.25rem]",
                     isActive ? "scale-110" : "hover:scale-105"
                   )}
                   style={{
@@ -190,11 +190,11 @@ export function TechStack() {
                         : "0 8px 22px rgba(0,0,0,0.14)",
                   }}
                 >
-                  <BrandLogo skill={skill} size={26} />
+                  <BrandLogo skill={skill} size={22} className="h-5 w-5 sm:h-[26px] sm:w-[26px]" />
                 </span>
                 <span
                   className={cn(
-                    "mt-2 block whitespace-nowrap text-center text-[10px] font-semibold uppercase tracking-[0.12em]",
+                    "mt-1 block whitespace-nowrap text-center text-[8.5px] font-semibold uppercase tracking-[0.08em] sm:mt-2 sm:text-[10px] sm:tracking-[0.12em]",
                     isActive ? "text-ink" : "text-muted"
                   )}
                 >
@@ -206,7 +206,7 @@ export function TechStack() {
         </div>
 
         {/* Detail card */}
-        <div className="relative min-h-[340px] w-full">
+        <div className="relative w-full md:min-h-[340px]">
           <AnimatePresence mode="wait">
             <motion.div
               key={active.id}

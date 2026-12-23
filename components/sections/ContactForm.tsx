@@ -16,7 +16,7 @@ const topicLabels: Record<(typeof contactTopics)[number], { fr: string; en: stri
 };
 
 const fieldClass =
-  "w-full rounded-2xl border border-[var(--line)] bg-[var(--surface-strong)] px-4 py-3 text-sm text-ink outline-none transition placeholder:text-muted focus:border-accent/60 focus:shadow-[0_0_0_4px_var(--accent-glow)]";
+  "w-full rounded-2xl border border-[var(--line)] bg-[var(--surface-strong)] px-4 py-3 text-base text-ink outline-none transition placeholder:text-muted focus:border-accent/60 focus:shadow-[0_0_0_4px_var(--accent-glow)] sm:text-sm";
 
 function buildMailto(data: ContactInput, locale: "fr" | "en") {
   const subject = `Portfolio — ${topicLabels[data.topic][locale]} — ${data.name}`;
@@ -233,7 +233,7 @@ export function ContactForm({ locale }: { locale: "fr" | "en" }) {
         <button
           type="submit"
           disabled={status === "sending"}
-          className="inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-white shadow-[0_12px_40px_var(--accent-glow)] transition hover:bg-accent-soft disabled:opacity-60"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3.5 text-sm font-semibold text-white shadow-[0_12px_40px_var(--accent-glow)] transition hover:bg-accent-soft disabled:opacity-60 sm:w-auto sm:py-3"
         >
           {status === "sending" ? t("Envoi…", "Sending…") : t("Envoyer", "Send")}
           <span aria-hidden>↗</span>

@@ -7,6 +7,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     <NextThemesProvider
       attribute="class"
       defaultTheme="dark"
+      themes={["dark", "light"]}
+      storageKey="ik-theme-v2"
       enableSystem={false}
       disableTransitionOnChange={false}
     >

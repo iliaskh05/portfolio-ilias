@@ -85,7 +85,7 @@ export function Experience() {
     <section
       id="experience"
       data-section="experience"
-      className="relative min-h-screen snap-start px-5 py-20 sm:px-6 md:px-16 md:py-28 md:pl-24 lg:px-24"
+      className="relative px-4 py-16 sm:px-6 md:min-h-screen md:snap-start md:px-16 md:py-28 md:pl-24 lg:px-24"
     >
       <div
         aria-hidden

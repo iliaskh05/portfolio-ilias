@@ -41,7 +41,7 @@ export function Contact() {
     <section
       id="contact"
       data-section="contact"
-      className="relative overflow-hidden px-5 pb-10 pt-28 md:px-12 md:pb-12 md:pt-32 lg:px-20"
+      className="relative overflow-hidden px-4 pb-10 pt-20 sm:px-5 md:px-12 md:pb-12 md:pt-32 lg:px-20"
     >
       <div
         aria-hidden
