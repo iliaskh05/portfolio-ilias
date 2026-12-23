@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocale } from "next-intl";
 import { animate, useInView } from "framer-motion";
-import { stats } from "@/content/data";
+import { athleteStats, stats } from "@/content/data";
+import { useMode } from "@/components/system/ModeProvider";
 import { prefersReducedMotion } from "@/lib/utils";
 import { RevealGroup, RevealItem } from "@/components/system/Reveal";
 
@@ -36,11 +37,13 @@ function Counter({ value, suffix }: { value: number; suffix?: string }) {
 
 export function Stats() {
   const locale = useLocale() as "fr" | "en";
+  const { mode } = useMode();
+  const items = mode === "athlete" ? athleteStats : stats;
 
   return (
     <section id="stats" data-section="stats" className="relative px-4 py-10 sm:px-5 md:px-12 md:py-20 lg:px-20">
       <RevealGroup className="mx-auto grid max-w-content grid-cols-2 overflow-hidden rounded-[1.5rem] border border-[var(--line)] bg-[var(--surface)] backdrop-blur md:grid-cols-4 md:rounded-[1.75rem]">
-        {stats.map((stat, i) => (
+        {items.map((stat, i) => (
           <RevealItem
             key={stat.label.en}
             className={`group relative px-3.5 py-5 text-center sm:px-5 sm:py-7 md:px-6 md:py-9 ${

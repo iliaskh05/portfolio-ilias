@@ -251,8 +251,9 @@ export function Hero() {
                       alt={photoAlt}
                       fill
                       priority
+                      quality={95}
                       sizes="(max-width:1024px) 380px, 440px"
-                      className={mode === "engineer" ? "object-cover object-[52%_28%]" : "object-cover object-[46%_45%]"}
+                      className={mode === "engineer" ? "object-cover object-[52%_28%]" : "object-cover object-[48%_40%]"}
                     />
                   </motion.div>
                 </motion.div>

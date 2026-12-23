@@ -70,7 +70,7 @@ export const site = {
   sponsoringDossier: "/dossier-sponsoring-ilias-kharbouch.pdf",
   portrait: "/images/ilias-portrait.jpg",
   avatarHero: "/images/ilias-hero-photo.jpg",
-  avatarAthlete: "/images/ilias-sailing-race.jpg",
+  avatarAthlete: "/images/sailing/ilca7-bouee-regate.jpg",
   avatarAbout: "/images/ilias-avatar-about.jpg",
   avatarWork: "/images/ilias-avatar-work.jpg",
 };
@@ -111,19 +111,19 @@ export const heroModes: Record<
   },
   athlete: {
     toggle: { fr: "Athlète", en: "Athlete" },
-    badge: { fr: "Ouvert aux partenariats & sponsors", en: "Open to partnerships & sponsors" },
+    badge: { fr: "Campagne Olympique LA28 · Partenariats", en: "LA28 Olympic Campaign · Partnerships" },
     headline: {
-      fr: "Champion du Maroc ILCA 7, cap sur le haut niveau international.",
-      en: "Morocco ILCA 7 champion, heading for the international top level.",
+      fr: "Champion du Maroc ILCA 7, cap sur la campagne olympique LA28.",
+      en: "Morocco ILCA 7 champion, heading for the LA28 Olympic campaign.",
     },
     pitch: {
-      fr: "Onze ans de voile, représentant voile auprès du CNOM. Une image d'exigence et de régularité pour les marques qui veulent s'y associer.",
-      en: "Eleven years of sailing, sailing representative with the CNOM. An image of rigor and consistency for brands that want to join the journey.",
+      fr: "Onze ans de voile en compétition, représentant voile auprès du CNOM. Préparation internationale et projet Los Angeles 2028 ouverts aux partenaires stratégiques.",
+      en: "Eleven years of competitive sailing, sailing representative with the CNOM. International preparation and Los Angeles 2028 project open to strategic partners.",
     },
     tags: [
-      { fr: "ILCA 7 · CNOM", en: "ILCA 7 · CNOM" },
+      { fr: "ILCA 7 · LA28", en: "ILCA 7 · LA28" },
       { fr: "Champion du Maroc", en: "Morocco champion" },
-      { fr: "Mondial U21", en: "U21 Worlds" },
+      { fr: "Représentant CNOM", en: "CNOM representative" },
     ],
     primary: { label: { fr: "Devenir partenaire", en: "Become a partner" }, href: "#contact" },
     secondary: {
@@ -138,6 +138,13 @@ export const stats: { value: number; suffix?: string; label: LocalizedString }[]
   { value: 5, label: { fr: "produits web & IA construits", en: "web & AI products built" } },
   { value: 2, label: { fr: "stages Full-Stack & IA", en: "Full-Stack & AI internships" } },
   { value: 1, label: { fr: "titre de champion du Maroc", en: "Morocco championship title" } },
+];
+
+export const athleteStats: { value: number; suffix?: string; label: LocalizedString }[] = [
+  { value: 11, label: { fr: "ans de voile en compétition", en: "years of competitive sailing" } },
+  { value: 1, label: { fr: "titre de champion du Maroc ILCA 7", en: "Morocco ILCA 7 title" } },
+  { value: 2028, label: { fr: "cap olympique Los Angeles", en: "Los Angeles Olympic target" } },
+  { value: 4, suffix: "+", label: { fr: "circuits internationaux disputés", en: "international circuits raced" } },
 ];
 
 export const services = [
@@ -921,6 +928,111 @@ export const sailing = {
       detail: {
         fr: "Projet olympique ILCA 7 : même culture de cycles longs que l’ingénierie.",
         en: "ILCA 7 Olympic project: the same long-cycle culture as engineering.",
+      },
+    },
+  ],
+  gallery: [
+    {
+      src: "/images/sailing/ilca7-maroc-sail.jpg",
+      alt: {
+        fr: "Ilias Kharbouch sous pavillon Maroc en ILCA 7 voile 224533",
+        en: "Ilias Kharbouch sailing under the Moroccan flag on ILCA 7 sail 224533",
+      },
+      caption: { fr: "Pavillon Maroc · ILCA 7 #224533", en: "Moroccan Flag · ILCA 7 #224533" },
+      position: "object-[50%_38%]",
+    },
+    {
+      src: "/images/sailing/ilca7-bouee-regate.jpg",
+      alt: {
+        fr: "Ilias Kharbouch au passage de bouée en régate ILCA 7",
+        en: "Ilias Kharbouch rounding the mark during an ILCA 7 race",
+      },
+      caption: { fr: "Passage de bouée · Régate", en: "Mark rounding · Race day" },
+      position: "object-[48%_40%]",
+    },
+    {
+      src: "/images/sailing/ilca7-rappel-action.jpg",
+      alt: {
+        fr: "Ilias Kharbouch en rappel plein régime sur son ILCA 7",
+        en: "Ilias Kharbouch hiking hard upwind on his ILCA 7",
+      },
+      caption: { fr: "Près serré · Rappel plein régime", en: "Upwind · Full hiking" },
+      position: "object-[46%_42%]",
+    },
+    {
+      src: "/images/sailing/ilca7-cap-large.jpg",
+      alt: {
+        fr: "Ilias Kharbouch concentré au rappel face au large",
+        en: "Ilias Kharbouch focused while hiking offshore",
+      },
+      caption: { fr: "Cap au large · Préparation ILCA 7", en: "Offshore heading · ILCA 7 training" },
+      position: "object-[50%_40%]",
+    },
+  ],
+  competitions: [
+    {
+      tag: { fr: "Titre national", en: "National title" },
+      title: { fr: "Championnat du Maroc — ILCA 7", en: "Morocco Championship — ILCA 7" },
+      result: { fr: "Champion du Maroc", en: "Morocco Champion" },
+      detail: {
+        fr: "Référence nationale en série olympique ILCA 7, fruit d’une progression continue sur 11 ans de compétition.",
+        en: "National benchmark in the Olympic ILCA 7 class, built over 11 years of competitive sailing.",
+      },
+    },
+    {
+      tag: { fr: "Mondial", en: "World stage" },
+      title: { fr: "Championnat du Monde U21", en: "ILCA U21 World Championship" },
+      result: { fr: "Sélection internationale", en: "International selection" },
+      detail: {
+        fr: "Confrontation directe au meilleur niveau mondial junior sur plans d’eau exigeants.",
+        en: "Direct racing against the world’s top U21 fleet on demanding race courses.",
+      },
+    },
+    {
+      tag: { fr: "Europe & Méditerranée", en: "Europe & Med" },
+      title: { fr: "SNIM · Régates internationales & FNIR", en: "SNIM · International Regattas & FNIR" },
+      result: { fr: "Circuit international", en: "International circuit" },
+      detail: {
+        fr: "Expérience en flotte internationale (SNIM, Libye, FNIR) pour élever le niveau tactique et la vitesse.",
+        en: "International fleet racing (SNIM, Libya, FNIR) to sharpen tactics and boat speed.",
+      },
+    },
+    {
+      tag: { fr: "Continental & Institutionnel", en: "Continental & Institutional" },
+      title: { fr: "Championnat d’Afrique U12 & CNOM", en: "Africa U12 Championship & CNOM" },
+      result: { fr: "Champion d’Afrique U12 · Représentant CNOM", en: "Africa U12 Champion · CNOM Rep" },
+      detail: {
+        fr: "Titre continental en Optimist dès le jeune âge et rôle de représentant voile auprès du Comité National Olympique Marocain.",
+        en: "Early continental Optimist title and sailing representative with the Moroccan National Olympic Committee.",
+      },
+    },
+  ],
+  la28Roadmap: [
+    {
+      period: "2026",
+      phase: { fr: "Phase 01 · Structuration", en: "Phase 01 · Foundation" },
+      title: { fr: "Volume physique, technique & partenaires", en: "Physical volume, technique & partners" },
+      detail: {
+        fr: "Blocs d’entraînement ILCA 7, préparation physique dédiée, saison nationale et structuration des partenariats pour financer le circuit.",
+        en: "ILCA 7 training blocks, dedicated physical conditioning, national season and building strategic partnerships to fund the circuit.",
+      },
+    },
+    {
+      period: "2027",
+      phase: { fr: "Phase 02 · Montée en puissance", en: "Phase 02 · Ramp-up" },
+      title: { fr: "Circuit européen, stages & régates de référence", en: "European circuit, camps & benchmark regattas" },
+      detail: {
+        fr: "Stages intensifs en Méditerranée et en Europe, participation aux grandes régates internationales ILCA 7 et optimisation matériel.",
+        en: "Intensive Mediterranean and European camps, major international ILCA 7 regattas and equipment optimization.",
+      },
+    },
+    {
+      period: "2028",
+      phase: { fr: "Phase 03 · Cap LA28", en: "Phase 03 · Road to LA28" },
+      title: { fr: "Qualifications olympiques & Los Angeles 2028", en: "Olympic qualifiers & Los Angeles 2028" },
+      detail: {
+        fr: "Régates qualificatives continentales et mondiales, pic de performance et visibilité maximale pour les marques partenaires de la campagne.",
+        en: "Continental and world Olympic qualifiers, peak performance and maximum brand visibility for campaign partners.",
       },
     },
   ],

@@ -9,27 +9,45 @@ import { scrollToHash } from "@/components/system/SmoothScroll";
 import { useMode } from "@/components/system/ModeProvider";
 
 const quickLinks = {
-  fr: [
-    { href: "#top", label: "Accueil" },
-    { href: "#work", label: "Projets" },
-    { href: "#experience", label: "Parcours" },
-    { href: "#sailing", label: "Voile" },
-    { href: "#stack", label: "Compétences" },
-  ],
-  en: [
-    { href: "#top", label: "Home" },
-    { href: "#work", label: "Projects" },
-    { href: "#experience", label: "Path" },
-    { href: "#sailing", label: "Sailing" },
-    { href: "#stack", label: "Skills" },
-  ],
+  engineer: {
+    fr: [
+      { href: "#top", label: "Accueil" },
+      { href: "#work", label: "Projets" },
+      { href: "#experience", label: "Parcours" },
+      { href: "#sailing", label: "Voile" },
+      { href: "#stack", label: "Compétences" },
+    ],
+    en: [
+      { href: "#top", label: "Home" },
+      { href: "#work", label: "Projects" },
+      { href: "#experience", label: "Path" },
+      { href: "#sailing", label: "Sailing" },
+      { href: "#stack", label: "Skills" },
+    ],
+  },
+  athlete: {
+    fr: [
+      { href: "#top", label: "Accueil" },
+      { href: "#sailing", label: "Campagne LA28" },
+      { href: "#galerie", label: "Galerie photos" },
+      { href: "#competitions", label: "Compétitions" },
+      { href: "#la28", label: "Préparation LA28" },
+    ],
+    en: [
+      { href: "#top", label: "Home" },
+      { href: "#sailing", label: "LA28 Campaign" },
+      { href: "#galerie", label: "Photo gallery" },
+      { href: "#competitions", label: "Competitions" },
+      { href: "#la28", label: "LA28 Preparation" },
+    ],
+  },
 } as const;
 
 export function Contact() {
   const locale = useLocale() as "fr" | "en";
   const { mode } = useMode();
   const year = new Date().getFullYear();
-  const links = quickLinks[locale];
+  const links = quickLinks[mode][locale];
 
   const social = [
     { label: "LinkedIn", href: site.linkedin },

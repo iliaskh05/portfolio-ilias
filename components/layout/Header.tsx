@@ -4,23 +4,42 @@ import { useEffect, useState } from "react";
 import { useParams, usePathname } from "next/navigation";
 import { site } from "@/content/data";
 import { ThemeToggle } from "@/components/system/ThemeToggle";
+import { useMode } from "@/components/system/ModeProvider";
 import { scrollToHash } from "@/components/system/SmoothScroll";
 
-const navByLocale = {
-  fr: [
-    { href: "#work", label: "Projets" },
-    { href: "#experience", label: "Parcours" },
-    { href: "#sailing", label: "Voile" },
-    { href: "#stack", label: "Stack" },
-    { href: "#contact", label: "Contact" },
-  ],
-  en: [
-    { href: "#work", label: "Work" },
-    { href: "#experience", label: "Path" },
-    { href: "#sailing", label: "Sailing" },
-    { href: "#stack", label: "Stack" },
-    { href: "#contact", label: "Contact" },
-  ],
+const navByModeAndLocale = {
+  engineer: {
+    fr: [
+      { href: "#work", label: "Projets" },
+      { href: "#experience", label: "Parcours" },
+      { href: "#sailing", label: "Voile" },
+      { href: "#stack", label: "Stack" },
+      { href: "#contact", label: "Contact" },
+    ],
+    en: [
+      { href: "#work", label: "Work" },
+      { href: "#experience", label: "Path" },
+      { href: "#sailing", label: "Sailing" },
+      { href: "#stack", label: "Stack" },
+      { href: "#contact", label: "Contact" },
+    ],
+  },
+  athlete: {
+    fr: [
+      { href: "#sailing", label: "Campagne LA28" },
+      { href: "#galerie", label: "Galerie" },
+      { href: "#competitions", label: "Compétitions" },
+      { href: "#la28", label: "Préparation" },
+      { href: "#contact", label: "Contact" },
+    ],
+    en: [
+      { href: "#sailing", label: "LA28 Campaign" },
+      { href: "#galerie", label: "Gallery" },
+      { href: "#competitions", label: "Competitions" },
+      { href: "#la28", label: "Preparation" },
+      { href: "#contact", label: "Contact" },
+    ],
+  },
 } as const;
 
 export const OPEN_PALETTE_EVENT = "ik:open-command-palette";
@@ -50,9 +69,10 @@ export function Header() {
   const params = useParams();
   const pathname = usePathname();
   const locale = resolveLocale(params?.locale);
+  const { mode } = useMode();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const links = navByLocale[locale].map((link) => ({ ...link, href: `/${locale}${link.href}` }));
+  const links = navByModeAndLocale[mode][locale].map((link) => ({ ...link, href: `/${locale}${link.href}` }));
   const homePath = `/${locale}`;
 
   const onNavClick = (event: React.MouseEvent<HTMLAnchorElement>, href: string) => {

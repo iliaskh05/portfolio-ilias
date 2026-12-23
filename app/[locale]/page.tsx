@@ -1,13 +1,6 @@
 import { setRequestLocale } from "next-intl/server";
 import { ScrollSequence } from "@/components/system/ScrollSequence";
-import { Hero } from "@/components/sections/Hero";
-import { Stats } from "@/components/sections/Stats";
-import { Experience } from "@/components/sections/Experience";
-import { WhatIDo } from "@/components/sections/WhatIDo";
-import { Work } from "@/components/sections/Work";
-import { Sailing } from "@/components/sections/Sailing";
-import { TechStack } from "@/components/sections/TechStack";
-import { Contact } from "@/components/sections/Contact";
+import { HomeSections } from "@/components/sections/HomeSections";
 
 type Props = {
   params: { locale: string };
@@ -18,14 +11,7 @@ export default function HomePage({ params }: Props) {
 
   return (
     <ScrollSequence>
-      <Hero />
-      <Stats />
-      <Work />
-      <WhatIDo />
-      <Experience />
-      <Sailing />
-      <TechStack />
-      <Contact />
+      <HomeSections />
     </ScrollSequence>
   );
 }
