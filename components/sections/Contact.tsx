@@ -14,14 +14,12 @@ const quickLinks = {
       { href: "#top", label: "Accueil" },
       { href: "#work", label: "Projets" },
       { href: "#experience", label: "Parcours" },
-      { href: "#sailing", label: "Voile" },
       { href: "#stack", label: "Compétences" },
     ],
     en: [
       { href: "#top", label: "Home" },
       { href: "#work", label: "Projects" },
       { href: "#experience", label: "Path" },
-      { href: "#sailing", label: "Sailing" },
       { href: "#stack", label: "Skills" },
     ],
   },
@@ -83,9 +81,13 @@ export function Contact() {
             <span className="text-accent">{locale === "fr" ? "Collaborer ?" : "Collaborate?"}</span>
           </h2>
           <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-muted md:text-base">
-            {locale === "fr"
-              ? "Une mission IA, un projet de transformation digitale ou un partenariat sportif : écrivez-moi, je réponds sous 48 h."
-              : "An AI mission, a digital transformation project or a sailing partnership: write to me, I reply within 48h."}
+            {mode === "athlete"
+              ? locale === "fr"
+                ? "Un partenariat sportif ou un projet sponsoring autour de la campagne LA28 : écrivez-moi, je réponds sous 48 h."
+                : "A sports partnership or sponsorship around the LA28 campaign: write to me, I reply within 48h."
+              : locale === "fr"
+                ? "Une mission IA, un projet de transformation digitale ou un produit web : écrivez-moi, je réponds sous 48 h."
+                : "An AI mission, a digital transformation project or a web product: write to me, I reply within 48h."}
           </p>
 
           <ContactForm locale={locale} />

@@ -22,7 +22,6 @@ export function HomeSections() {
           <Work />
           <WhatIDo />
           <Experience />
-          <Sailing />
           <TechStack />
         </>
       ) : (

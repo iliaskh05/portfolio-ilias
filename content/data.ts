@@ -134,10 +134,10 @@ export const heroModes: Record<
 };
 
 export const stats: { value: number; suffix?: string; label: LocalizedString }[] = [
-  { value: 11, label: { fr: "ans de voile en compétition", en: "years of competitive sailing" } },
   { value: 5, label: { fr: "produits web & IA construits", en: "web & AI products built" } },
   { value: 2, label: { fr: "stages Full-Stack & IA", en: "Full-Stack & AI internships" } },
-  { value: 1, label: { fr: "titre de champion du Maroc", en: "Morocco championship title" } },
+  { value: 11, label: { fr: "technos & outils maîtrisés", en: "technologies & tools" } },
+  { value: 100, suffix: "%", label: { fr: "orienté mise en production", en: "production-focused delivery" } },
 ];
 
 export const athleteStats: { value: number; suffix?: string; label: LocalizedString }[] = [

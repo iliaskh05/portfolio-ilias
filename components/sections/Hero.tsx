@@ -96,8 +96,8 @@ export function Hero() {
   const photoAlt =
     mode === "engineer"
       ? locale === "fr"
-        ? "Ilias Kharbouch, ingénieur et athlète, avec sa médaille de champion"
-        : "Ilias Kharbouch, engineer and athlete, with his championship medal"
+        ? "Portrait d'Ilias Kharbouch — IA & transformation digitale"
+        : "Portrait of Ilias Kharbouch — AI & digital transformation"
       : locale === "fr"
         ? "Ilias Kharbouch en régate ILCA 7"
         : "Ilias Kharbouch racing ILCA 7";

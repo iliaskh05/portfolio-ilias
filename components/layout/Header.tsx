@@ -12,14 +12,12 @@ const navByModeAndLocale = {
     fr: [
       { href: "#work", label: "Projets" },
       { href: "#experience", label: "Parcours" },
-      { href: "#sailing", label: "Voile" },
       { href: "#stack", label: "Stack" },
       { href: "#contact", label: "Contact" },
     ],
     en: [
       { href: "#work", label: "Work" },
       { href: "#experience", label: "Path" },
-      { href: "#sailing", label: "Sailing" },
       { href: "#stack", label: "Stack" },
       { href: "#contact", label: "Contact" },
     ],
