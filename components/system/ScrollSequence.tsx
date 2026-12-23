@@ -3,8 +3,11 @@
 import { useEffect } from "react";
 import { getGsap } from "@/lib/gsap";
 import { prefersReducedMotion } from "@/lib/utils";
+import { useMode } from "@/components/system/ModeProvider";
 
 export function ScrollSequence({ children }: { children: React.ReactNode }) {
+  const { mode } = useMode();
+
   useEffect(() => {
     if (prefersReducedMotion()) return;
     const { gsap, ScrollTrigger } = getGsap();
@@ -31,15 +34,16 @@ export function ScrollSequence({ children }: { children: React.ReactNode }) {
       )
     );
 
-    requestAnimationFrame(() => ScrollTrigger.refresh());
+    const raf = requestAnimationFrame(() => ScrollTrigger.refresh());
 
     return () => {
+      cancelAnimationFrame(raf);
       triggers.forEach((t) => {
         t.scrollTrigger?.kill();
         t.kill();
       });
     };
-  }, []);
+  }, [mode]);
 
   return <div className="scroll-sequence">{children}</div>;
 }

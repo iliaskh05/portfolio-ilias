@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { useLocale } from "next-intl";
 import { projects, type Project } from "@/content/data";
 import { getGsap } from "@/lib/gsap";
@@ -179,7 +179,7 @@ export function Work() {
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (prefersReducedMotion()) return;
     const section = sectionRef.current;
     const track = trackRef.current;
@@ -272,7 +272,8 @@ export function Work() {
   const visitLabel = locale === "fr" ? "Voir le projet" : "View project";
 
   return (
-    <section id="work" data-section="work" ref={sectionRef} className="relative overflow-hidden bg-bg">
+    <div data-work-wrapper>
+      <section id="work" data-section="work" ref={sectionRef} className="relative overflow-hidden bg-bg">
       <div
         aria-hidden
         className="pointer-events-none absolute right-0 top-1/4 h-80 w-80 rounded-full bg-accent/15 blur-[120px]"
@@ -348,6 +349,7 @@ export function Work() {
           <div className="w-[14vw] shrink-0" aria-hidden />
         </div>
       </div>
-    </section>
+      </section>
+    </div>
   );
 }
