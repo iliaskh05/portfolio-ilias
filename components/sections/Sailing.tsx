@@ -128,10 +128,6 @@ export function Sailing() {
                 aria-hidden
                 className="pointer-events-none absolute inset-0 rounded-[inherit] border border-accent/25"
               />
-
-              <span className="absolute bottom-4 left-4 z-10 rounded-full border border-white/20 bg-black/50 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white backdrop-blur-md md:bottom-5 md:left-5">
-                {isAthlete ? sailing.gallery[0].caption[locale] : sailing.imageCaption[locale]}
-              </span>
             </div>
 
             <div
@@ -174,13 +170,6 @@ export function Sailing() {
                       sizes="(max-width: 640px) 95vw, (max-width: 1200px) 48vw, 580px"
                       className={`object-cover ${photo.position} transition-transform duration-700 group-hover:scale-[1.04]`}
                     />
-                    <div
-                      aria-hidden
-                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent"
-                    />
-                    <span className="absolute bottom-3.5 left-3.5 rounded-full border border-white/20 bg-black/50 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-white backdrop-blur-md">
-                      {photo.caption[locale]}
-                    </span>
                   </button>
                 </RevealItem>
               ))}
@@ -329,10 +318,7 @@ export function Sailing() {
                 className="object-contain"
               />
             </div>
-            <div className="flex w-full items-center justify-between gap-3">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/85">
-                {activePhoto.caption[locale]}
-              </p>
+            <div className="flex w-full items-center justify-end gap-3">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
