@@ -7,7 +7,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import { site } from "@/content/data";
 import { useMode } from "@/components/system/ModeProvider";
 import { OPEN_PALETTE_EVENT } from "@/components/layout/Header";
-import { OPEN_ASK_ILIAS_EVENT } from "@/components/system/AskIlias";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 import { scrollToHash } from "@/components/system/SmoothScroll";
@@ -82,12 +81,6 @@ export function CommandPalette() {
           setCopied(true);
           setTimeout(() => setCopied(false), 1800);
         },
-      },
-      {
-        id: "ask",
-        group: quick,
-        label: t("Poser une question à l'IA « Demande à Ilias »", "Ask the « Ask Ilias » AI"),
-        run: () => window.dispatchEvent(new Event(OPEN_ASK_ILIAS_EVENT)),
       },
       { id: "linkedin", group: quick, label: "LinkedIn", hint: "↗", run: () => window.open(site.linkedin, "_blank") },
       { id: "github", group: quick, label: "GitHub", hint: "↗", run: () => window.open(site.github, "_blank") },

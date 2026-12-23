@@ -66,7 +66,7 @@ export const site = {
     en: "AI & digital transformation · Full-Stack · Products",
   } satisfies LocalizedString,
   /** Set to "/cv-ilias-kharbouch.pdf" once the file is in /public — until then the CV button requests it by email. */
-  cv: null as string | null,
+  cv: "/cv-ilias-kharbouch.pdf" as string | null,
   sponsoringDossier: "/dossier-sponsoring-ilias-kharbouch.pdf",
   portrait: "/images/ilias-portrait.jpg",
   avatarHero: "/images/ilias-hero-photo.jpg",

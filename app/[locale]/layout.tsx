@@ -11,7 +11,6 @@ import { SocialRail } from "@/components/layout/SocialRail";
 import { ModeProvider } from "@/components/system/ModeProvider";
 import { Intro } from "@/components/system/Intro";
 import { CommandPalette } from "@/components/system/CommandPalette";
-import { AskIlias } from "@/components/system/AskIlias";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -101,7 +100,6 @@ export default async function LocaleLayout({ children, params }: Props) {
               <SocialRail />
               <main className="relative z-10 min-h-screen bg-bg">{children}</main>
               <CommandPalette />
-              <AskIlias />
             </SmoothScroll>
           </ModeProvider>
         </ThemeProvider>
